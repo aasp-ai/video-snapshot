@@ -1,4 +1,4 @@
-import { registerRoot, Composition } from 'remotion';
+import { Composition, registerRoot } from 'remotion';
 import { MyComposition } from './workspace/Composition';
 import { VIDEO_CONFIG } from './workspace/VideoConfig';
 

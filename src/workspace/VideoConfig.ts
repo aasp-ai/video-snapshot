@@ -11,3 +11,6 @@ export const VIDEO_CONFIG = {
     durationInFrames: TOTAL_FRAMES,
     id: "MyComposition"
 };
+
+
+
