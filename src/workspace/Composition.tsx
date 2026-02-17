@@ -1,744 +1,466 @@
-import gsap from "gsap";
-import { Application, Container, Graphics, Text } from "pixi.js";
-import { useEffect, useRef, useState } from "react";
-import { useCurrentFrame, useVideoConfig } from "remotion";
+import { heatLayer } from '@linkurious/leaflet-heat';
+import gsap from 'gsap';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 
-// Real map data + projection
-import { geoInterpolate, geoNaturalEarth1 } from "d3";
-import { feature } from "topojson-client";
-import countries110m from "world-atlas/countries-110m.json";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
-export const VIDEO_FPS = 30;
-export const TOTAL_SECONDS = 10;
-export const TOTAL_FRAMES = VIDEO_FPS * TOTAL_SECONDS;
-
-type LatLon = { lat: number; lon: number };
-type City = { id: string; name: string; labels?: Record<string, string>; ll: LatLon };
-type Leg = { fromId: string; toId: string };
-
-type ArcStyle = {
-    width: number;
-    glowWidth: number;
-    dashed: boolean;
-    dashOn: number;
-    dashOff: number;
-    planeDot: boolean;
-};
-
-type PinIcon = "dot" | "ring" | "pin";
-
-type Palette = {
-    oceanBg: number;
-    oceanGlow: number;
-
-    landFill: number;
-    landAlpha: number;
-    border: number;
-    borderAlpha: number;
-
-    arc: number;
-    arcGlow: number;
-    pin: number;
-
-    cityLabel: number;
-    countryLabel: number;
-    title: number;
-
-    panelBg: number;
-    panelStroke: number;
-};
+type ColorStop = { t: number; color: string };
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-const backOut = (t: number) => {
-    const c1 = 1.70158;
-    const c3 = c1 + 1;
-    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+// stable [0..1)
+const hash01 = (s: string) => {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return ((h >>> 0) % 100000) / 100000;
 };
 
-const drawPartialPath = (
-    g: Graphics,
-    pts: Array<{ x: number; y: number }>,
-    progress: number,
-    style: { color: number; width: number; alpha: number },
-    dashed: { enabled: boolean; on: number; off: number }
-) => {
-    const n = pts.length;
-    if (n < 2) return;
-    const maxIndex = Math.max(1, Math.floor(clamp01(progress) * (n - 1)));
+const hexToRgb = (hex: string) => {
+    const h = hex.replace('#', '').trim();
+    const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+    const n = parseInt(full, 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+};
+const rgbToHex = (r: number, g: number, b: number) =>
+    `#${[r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('')}`;
 
-    if (!dashed.enabled) {
-        g.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i <= maxIndex; i++) g.lineTo(pts[i].x, pts[i].y);
-        g.stroke({ color: style.color, width: style.width, alpha: style.alpha });
-        return;
-    }
+const colorAt = (ramp: ColorStop[], tRaw: number) => {
+    const t = clamp01(tRaw);
+    const sorted = [...ramp].sort((a, b) => a.t - b.t);
+    if (t <= sorted[0].t) return sorted[0].color;
+    if (t >= sorted[sorted.length - 1].t) return sorted[sorted.length - 1].color;
 
-    const on = Math.max(1, dashed.on);
-    const off = Math.max(0, dashed.off);
-    const period = on + off;
-
-    let acc = 0;
-    for (let i = 1; i <= maxIndex; i++) {
-        const p0 = pts[i - 1];
-        const p1 = pts[i];
-        const segLen = Math.hypot(p1.x - p0.x, p1.y - p0.y);
-        const chunks = Math.max(1, Math.floor(segLen / 6));
-
-        for (let k = 0; k < chunks; k++) {
-            const u0 = k / chunks;
-            const u1 = (k + 1) / chunks;
-
-            const q0 = { x: p0.x + (p1.x - p0.x) * u0, y: p0.y + (p1.y - p0.y) * u0 };
-            const q1 = { x: p0.x + (p1.x - p0.x) * u1, y: p0.y + (p1.y - p0.y) * u1 };
-
-            const d = Math.hypot(q1.x - q0.x, q1.y - q0.y);
-            const phase = acc % period;
-            const drawOn = phase < on;
-
-            if (drawOn) {
-                g.moveTo(q0.x, q0.y);
-                g.lineTo(q1.x, q1.y);
-            }
-            acc += d;
+    for (let i = 0; i < sorted.length - 1; i++) {
+        const A = sorted[i];
+        const B = sorted[i + 1];
+        if (t >= A.t && t <= B.t) {
+            const u = (t - A.t) / Math.max(1e-6, B.t - A.t);
+            const ca = hexToRgb(A.color);
+            const cb = hexToRgb(B.color);
+            return rgbToHex(
+                Math.round(lerp(ca.r, cb.r, u)),
+                Math.round(lerp(ca.g, cb.g, u)),
+                Math.round(lerp(ca.b, cb.b, u))
+            );
         }
     }
+    return sorted[sorted.length - 1].color;
+};
 
-    g.stroke({ color: style.color, width: style.width, alpha: style.alpha });
+// normalize ST_NM -> key for intensity mapping
+const norm = (s: string) =>
+    s
+        .toUpperCase()
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/&/g, 'AND')
+        .replace(/–|—/g, '-');
+
+type StateRec = {
+    key: string;          // normalized
+    display: string;      // ST_NM
+    center: L.LatLng;     // centroid (bounds center)
+    base: number;         // 0..1
+    phase: number;        // stable offset
+    layer: L.Path;        // polygon path
 };
 
 export const MyComposition = () => {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const appRef = useRef<Application | null>(null);
-    const tlRef = useRef<gsap.core.Timeline | null>(null);
-    const [isReady, setIsReady] = useState(false);
-
     const frame = useCurrentFrame();
     const { fps, width, height } = useVideoConfig();
 
-    useEffect(() => {
-        if (!containerRef.current) return;
+    const mountRef = useRef<HTMLDivElement>(null);
+    const mapRef = useRef<L.Map | null>(null);
+    const statesRef = useRef<StateRec[]>([]);
+    const heatRef = useRef<ReturnType<typeof heatLayer> | null>(null);
+    const tlRef = useRef<gsap.core.Timeline | null>(null);
 
-        const app = new Application();
+    const [ready, setReady] = useState(false);
+    const [handle] = useState(() => delayRender('Leaflet India heatmap loading…'));
+
+    // Controls
+    const STATES_GEOJSON = staticFile('maps/india-states.geojson');
+    const OUTLINE_GEOJSON = staticFile('maps/india-composite.geojson');
+
+    // IMPORTANT: keys should be normalized (norm(ST_NM))
+    const INTENSITY_BY_STATE: Record<string, number> = {
+        'NCT OF DELHI': 0.92,
+        'MAHARASHTRA': 0.85,
+        'KARNATAKA': 0.72,
+        'TAMIL NADU': 0.68,
+        'TELANGANA': 0.66,
+        'GUJARAT': 0.64,
+        'UTTAR PRADESH': 0.62,
+        'WEST BENGAL': 0.58,
+        'KERALA': 0.55,
+        'RAJASTHAN': 0.40,
+    };
+
+    const COLOR_RAMP: ColorStop[] = useMemo(
+        () => [
+            { t: 0.0, color: '#071026' },
+            { t: 0.25, color: '#164a8a' },
+            { t: 0.55, color: '#2bd4c6' },
+            { t: 0.78, color: '#ffd166' },
+            { t: 1.0, color: '#ff3b6b' },
+        ],
+        []
+    );
+
+    // Pulse controls
+    const PULSE_SPEED_HZ = 0.60;
+    const HEAT_RADIUS_PX = 34; // overall blob size
+    const HEAT_BLUR_PX = 26;
+
+    useEffect(() => {
+        let cancelled = false;
 
         const setup = async () => {
-            await app.init({
-                width,
-                height,
-                backgroundColor: 0x000000,
-                backgroundAlpha: 0,
-                antialias: true,
-                resolution: window.devicePixelRatio || 1,
+            if (!mountRef.current) return;
+
+            // Create map (no UI / no interaction / no animations)
+            const map = L.map(mountRef.current, {
+                zoomControl: false,
+                attributionControl: false,
+                dragging: false,
+                scrollWheelZoom: false,
+                doubleClickZoom: false,
+                boxZoom: false,
+                keyboard: false,
+                tap: false,
+                touchZoom: false,
+                inertia: false,
+                fadeAnimation: false,
+                zoomAnimation: false,
+                markerZoomAnimation: false,
+                preferCanvas: false, // keep SVG for crisp borders
             });
 
-            // deterministic renders
-            app.ticker.stop();
+            mapRef.current = map;
 
-            if (!containerRef.current) {
-                app.destroy(true, { children: true });
-                return;
-            }
+            // dark background (no tiles for deterministic export)
+            map.getContainer().style.background = '#050913';
 
-            containerRef.current.innerHTML = "";
-            containerRef.current.appendChild(app.canvas);
-            appRef.current = app;
+            // Load geojson
+            const [statesRes, outlineRes] = await Promise.all([
+                fetch(STATES_GEOJSON),
+                fetch(OUTLINE_GEOJSON).catch(() => null as any),
+            ]);
 
-            // --- AI_START: GRAPHICS_LOGIC ---
+            const statesGeo = await statesRes.json();
+            const outlineGeo = outlineRes?.ok ? await outlineRes.json() : null;
 
-            // =========================
-            // CONTROLS
-            // =========================
-            const labelLanguage = "en";
+            if (cancelled) return;
 
-            const palette: Palette = {
-                oceanBg: 0x050913,
-                oceanGlow: 0x0a1a33,
-
-                landFill: 0x111a2a,
-                landAlpha: 0.95,
-                border: 0x31455f,
-                borderAlpha: 0.55,
-
-                arc: 0x6dd6ff,
-                arcGlow: 0x2a7fff,
-                pin: 0xffd166,
-
-                cityLabel: 0xe9f1ff,
-                countryLabel: 0x91a4c7,
-                title: 0xe9f1ff,
-
-                panelBg: 0x0b0f17,
-                panelStroke: 0x23344f,
-            };
-
-            const arcStyle: ArcStyle = {
-                width: 5,
-                glowWidth: 16,
-                dashed: true,
-                dashOn: 18,
-                dashOff: 10,
-                planeDot: true,
-            };
-
-            const pinIcon: PinIcon = "pin";
-
-            const camera = {
-                startZoom: 1.02,
-                peakZoom: 1.18,
-                endZoom: 1.10,
-                panStrength: 0.9,
-            };
-
-            // REAL coordinates (edit list freely)
-            const cities: City[] = [
-                { id: "nyc", name: "New York", ll: { lat: 40.7128, lon: -74.006 } },
-                { id: "lon", name: "London", ll: { lat: 51.5072, lon: -0.1276 } },
-                { id: "dub", name: "Dubai", ll: { lat: 25.2048, lon: 55.2708 } },
-                { id: "mum", name: "Mumbai", ll: { lat: 19.076, lon: 72.8777 } },
-                { id: "sin", name: "Singapore", ll: { lat: 1.3521, lon: 103.8198 } },
-                { id: "syd", name: "Sydney", ll: { lat: -33.8688, lon: 151.2093 } },
-            ];
-
-            const legs: Leg[] = [
-                { fromId: "nyc", toId: "lon" },
-                { fromId: "lon", toId: "dub" },
-                { fromId: "dub", toId: "mum" },
-                { fromId: "mum", toId: "sin" },
-                { fromId: "sin", toId: "syd" },
-            ];
-
-            // Continent labels anchored by lon/lat (realistic placement)
-            const countryLabels: Array<{ text: string; ll: LatLon }> = [
-                { text: "NORTH AMERICA", ll: { lat: 45, lon: -110 } },
-                { text: "SOUTH AMERICA", ll: { lat: -18, lon: -60 } },
-                { text: "EUROPE", ll: { lat: 52, lon: 15 } },
-                { text: "AFRICA", ll: { lat: 5, lon: 20 } },
-                { text: "ASIA", ll: { lat: 40, lon: 90 } },
-                { text: "OCEANIA", ll: { lat: -22, lon: 140 } },
-            ];
-
-            // =========================
-            // WORLD MAP (TopoJSON → GeoJSON)
-            // =========================
-            const worldFC = feature(
-                countries110m as any,
-                (countries110m as any).objects.countries
-            ) as any;
-
-            // Projection (this is the “map library” part: correct lon/lat → pixels)
-            const projection = (geoNaturalEarth1() as any).fitSize([width, height], worldFC);
-
-            const project = (ll: LatLon) => {
-                const p = projection([ll.lon, ll.lat]);
-                if (!p) return null;
-                return { x: p[0] as number, y: p[1] as number };
-            };
-
-            // Great-circle path points (realistic flight arcs)
-            const buildGreatCirclePts = (a: LatLon, b: LatLon, steps = 220) => {
-                const interp = geoInterpolate([a.lon, a.lat], [b.lon, b.lat]);
-                const pts: Array<{ x: number; y: number }> = [];
-                for (let i = 0; i <= steps; i++) {
-                    const t = i / steps;
-                    const ll = interp(t); // [lon, lat]
-                    const p = projection(ll);
-                    if (p) pts.push({ x: p[0], y: p[1] });
-                }
-                return pts;
-            };
-
-            // =========================
-            // SCENE GRAPH
-            // =========================
-            const root = new Container();
-            app.stage.addChild(root);
-
-            const mapLayer = new Container();
-            const routeLayer = new Container();
-            const countryLayer = new Container();
-            const pinsLayer = new Container();
-            const labelsLayer = new Container();
-
-            root.addChild(mapLayer);
-            root.addChild(routeLayer);
-            root.addChild(countryLayer);
-            root.addChild(pinsLayer);
-            root.addChild(labelsLayer);
-
-            const uiLayer = new Container();
-            app.stage.addChild(uiLayer);
-
-            // Background ocean
-            const ocean = new Graphics();
-            ocean.rect(0, 0, width, height).fill(palette.oceanBg);
-            ocean
-                .circle(width * 0.5, height * 0.5, Math.max(width, height) * 0.72)
-                .fill({ color: palette.oceanGlow, alpha: 0.55 });
-            mapLayer.addChild(ocean);
-
-            // Draw countries (real boundaries)
-            const landG = new Graphics();
-            mapLayer.addChild(landG);
-
-            const drawWorld = () => {
-                landG.clear();
-
-                const feats: any[] = worldFC.features ?? [];
-                for (const f of feats) {
-                    const geom = f.geometry;
-                    if (!geom) continue;
-
-                    // Polygon or MultiPolygon
-                    const polys =
-                        geom.type === "Polygon"
-                            ? [geom.coordinates]
-                            : geom.type === "MultiPolygon"
-                                ? geom.coordinates
-                                : null;
-
-                    if (!polys) continue;
-
-                    for (const poly of polys) {
-                        // poly: array of rings; ring: array of [lon,lat]
-                        for (const ring of poly) {
-                            if (!ring || ring.length < 3) continue;
-
-                            const flat: number[] = [];
-                            for (const coord of ring) {
-                                const p = projection(coord);
-                                if (!p) continue;
-                                flat.push(p[0], p[1]);
-                            }
-                            if (flat.length < 6) continue;
-
-                            // Each ring drawn separately (coastlines look crisp)
-                            landG.poly(flat).fill({ color: palette.landFill, alpha: palette.landAlpha });
-                            landG.poly(flat).stroke({
-                                color: palette.border,
-                                width: 1.5,
-                                alpha: palette.borderAlpha,
-                            });
-                        }
-                    }
-                }
-            };
-
-            drawWorld();
-
-            // Vignette
-            const vignette = new Graphics();
-            vignette
-                .circle(width / 2, height / 2, Math.max(width, height) * 0.70)
-                .fill({ color: 0x000000, alpha: 0.28 });
-            mapLayer.addChild(vignette);
-
-            // Route graphics
-            const arcsG = new Graphics();
-            routeLayer.addChild(arcsG);
-
-            // Shock ring on final pin
-            const shockG = new Graphics();
-            shockG.alpha = 0;
-            pinsLayer.addChild(shockG);
-
-            // =========================
-            // PINS + LABELS (projected)
-            // =========================
-            const cityById = new Map<string, City>();
-            for (const c of cities) cityById.set(c.id, c);
-
-            const makePinGraphic = () => {
-                const g = new Graphics();
-                if (pinIcon === "dot") {
-                    g.circle(0, 0, 7).fill(palette.pin);
-                    g.circle(0, 0, 14).stroke({ color: palette.pin, width: 2, alpha: 0.35 });
-                } else if (pinIcon === "ring") {
-                    g.circle(0, 0, 11).stroke({ color: palette.pin, width: 3, alpha: 0.9 });
-                    g.circle(0, 0, 18).stroke({ color: palette.pin, width: 2, alpha: 0.35 });
-                } else {
-                    g.circle(0, -10, 9).fill(palette.pin);
-                    g.moveTo(0, 10).lineTo(-7, -3).lineTo(7, -3).closePath().fill(palette.pin);
-                    g.circle(0, -10, 3).fill(0x0b0f17);
-                }
-                return g;
-            };
-
-            const pinNodeById = new Map<string, Container>();
-            const labelNodeById = new Map<string, Text>();
-
-            for (const city of cities) {
-                const p = project(city.ll);
-                if (!p) continue;
-
-                const pinC = new Container();
-                pinC.x = p.x;
-                pinC.y = p.y;
-                pinC.scale.set(0);
-                pinC.alpha = 0;
-                pinC.addChild(makePinGraphic());
-                pinsLayer.addChild(pinC);
-                pinNodeById.set(city.id, pinC);
-
-                const labelText = city.labels?.[labelLanguage] ?? city.name;
-                const lab = new Text({
-                    text: labelText,
+            // Optional outline border
+            if (outlineGeo) {
+                L.geoJSON(outlineGeo, {
                     style: {
-                        fill: palette.cityLabel,
-                        fontFamily: "Inter, Arial",
-                        fontSize: 28,
-                        fontWeight: "600",
-                        dropShadow: true,
-                        dropShadowColor: 0x000000,
-                        dropShadowAlpha: 0.45,
-                        dropShadowBlur: 8,
-                        dropShadowDistance: 0,
+                        color: '#e9f1ff',
+                        weight: 2,
+                        opacity: 0.25,
+                        fillOpacity: 0,
                     },
-                });
-                lab.x = p.x + 16;
-                lab.y = p.y - 42;
-                lab.alpha = 0;
-                labelsLayer.addChild(lab);
-                labelNodeById.set(city.id, lab);
+                }).addTo(map);
             }
 
-            // Country/continent labels
-            const countryTextNodes: Text[] = [];
-            for (const c of countryLabels) {
-                const p = project(c.ll);
-                if (!p) continue;
+            // SVG renderer for crisp edges
+            const svgRenderer = L.svg({ padding: 0.2 });
 
-                const t = new Text({
-                    text: c.text,
-                    style: {
-                        fill: palette.countryLabel,
-                        fontFamily: "Geist, Inter, Arial",
-                        fontSize: 22,
-                        fontWeight: "700",
-                        letterSpacing: 4,
-                    },
-                });
-                t.anchor.set(0.5);
-                t.x = p.x;
-                t.y = p.y;
-                t.alpha = 0;
-                countryLayer.addChild(t);
-                countryTextNodes.push(t);
-            }
+            const recs: StateRec[] = [];
 
-            // =========================
-            // ARCS DATA (great-circle points)
-            // =========================
-            const arcData = legs.map((leg) => {
-                const from = cityById.get(leg.fromId)!;
-                const to = cityById.get(leg.toId)!;
+            const statesLayer = L.geoJSON(statesGeo, {
+                renderer: svgRenderer,
+                style: () => ({
+                    color: '#2b3d58',
+                    weight: 1.6,
+                    opacity: 0.75,
+                    fillColor: '#101827',
+                    fillOpacity: 0.0, // animated
+                }),
+                onEachFeature: (feature: any, layer: any) => {
+                    const st = String(feature?.properties?.ST_NM ?? 'UNKNOWN');
+                    const key = norm(st);
 
-                const aPx = project(from.ll)!;
-                const bPx = project(to.ll)!;
+                    const base =
+                        typeof INTENSITY_BY_STATE[key] === 'number'
+                            ? clamp01(INTENSITY_BY_STATE[key])
+                            : clamp01(0.15 + 0.75 * hash01(key)); // deterministic fallback
 
-                const pts = buildGreatCirclePts(from.ll, to.ll, 240);
+                    const b = layer.getBounds?.();
+                    const c = b ? b.getCenter() : L.latLng(22.97, 78.65);
 
-                // camera focus = midpoint between endpoints
-                const midFocus = { x: (aPx.x + bPx.x) / 2, y: (aPx.y + bPx.y) / 2 };
-
-                return { fromId: leg.fromId, toId: leg.toId, pts, midFocus };
-            });
-
-            // =========================
-            // UI (fixed)
-            // =========================
-            const title = new Text({
-                text: "WORLD TOUR ROUTE",
-                style: {
-                    fill: palette.title,
-                    fontFamily: "Bebas Neue, Inter, Arial",
-                    fontSize: 64,
-                    fontWeight: "700",
-                    letterSpacing: 2,
-                    dropShadow: true,
-                    dropShadowColor: 0x000000,
-                    dropShadowAlpha: 0.55,
-                    dropShadowBlur: 12,
-                    dropShadowDistance: 0,
+                    recs.push({
+                        key,
+                        display: st,
+                        center: c,
+                        base,
+                        phase: hash01(key) * Math.PI * 2,
+                        layer: layer as L.Path,
+                    });
                 },
-            });
-            title.x = 60;
-            title.y = 48;
-            title.alpha = 0;
-            uiLayer.addChild(title);
+            }).addTo(map);
 
-            const endPanel = new Graphics();
-            endPanel.roundRect(0, 0, 520, 120, 22).fill({ color: palette.panelBg, alpha: 0.70 });
-            endPanel.roundRect(0, 0, 520, 120, 22).stroke({
-                color: palette.panelStroke,
-                width: 2,
-                alpha: 0.55,
-            });
-            endPanel.x = width - 520 - 60;
-            endPanel.y = height - 120 - 60;
-            endPanel.alpha = 0;
-            uiLayer.addChild(endPanel);
+            map.fitBounds(statesLayer.getBounds().pad(0.06), { animate: false });
+            map.invalidateSize({ pan: false });
 
-            const endText = new Text({
-                text: "TOUR COMPLETE",
-                style: {
-                    fill: palette.title,
-                    fontFamily: "Bebas Neue, Inter, Arial",
-                    fontSize: 56,
-                    fontWeight: "700",
-                    letterSpacing: 2,
-                },
-            });
-            endText.x = endPanel.x + 40;
-            endText.y = endPanel.y + 34;
-            endText.alpha = 0;
-            uiLayer.addChild(endText);
+            // Build heat layer points (lat, lng, intensity)
+            const points: Array<[number, number, number]> = recs.map((r) => [r.center.lat, r.center.lng, r.base]);
+            const heat = heatLayer(points, {
+                radius: HEAT_RADIUS_PX,
+                blur: HEAT_BLUR_PX,
+                maxZoom: 8,
+                // gradient based on ramp
+                gradient: Object.fromEntries(COLOR_RAMP.map((s) => [s.t, s.color])),
+            }).addTo(map);
 
-            // =========================
-            // ANIM STATE
-            // =========================
+            heatRef.current = heat;
+            statesRef.current = recs;
+
+            // Pick hottest for callout
+            const hottest = [...recs].sort((a, b) => a.base - b.base).at(-1);
+
+            // GSAP timeline (seeked by Remotion frame)
             const anim = {
                 titleA: 0,
-                endA: 0,
-                countryA: 0,
-
-                camX: width / 2,
-                camY: height / 2,
-                zoom: camera.startZoom,
-
-                routePulse: 0,
-                shockA: 0,
-                shockS: 0,
+                legendA: 0,
+                heatA: 0,       // global heat visibility
+                breathAmp: 0,   // envelope
+                markerA: 0,
+                markerT: 0,
+                calloutA: 0,
+                zoom: 1.02,
+                dx: 0,
+                dy: 0,
+                hottestName: hottest?.display ?? 'HOTSPOT',
+                hottestVal: hottest ? Math.round(hottest.base * 100) : 90,
             };
 
-            const arcState = arcData.map(() => ({ p: 0, emph: 0 })); // progress + emphasis
+            (map as any).__anim = anim;
 
-            const pinState: Record<string, { s: number; a: number }> = {};
-            const labelState: Record<string, { a: number }> = {};
-            for (const c of cities) {
-                pinState[c.id] = { s: 0, a: 0 };
-                labelState[c.id] = { a: 0 };
-            }
-
-            const originId = arcData[0]?.fromId ?? cities[0]?.id;
-            const finalId = arcData[arcData.length - 1]?.toId ?? cities[cities.length - 1]?.id;
-
-            // =========================
-            // TIMELINE (10s plan)
-            // =========================
             const tl = gsap.timeline({ paused: true });
 
-            // 0–1: map wakes + labels start
-            tl.to(anim, { titleA: 1, duration: 0.55, ease: "power2.out" }, 0.25);
-            tl.to(anim, { countryA: 0.55, duration: 1.0, ease: "power2.out" }, 0.20);
+            // 0–1s: title + tiny camera scale
+            tl.to(anim, { titleA: 1, duration: 0.55, ease: 'power2.out' }, 0.25);
+            tl.to(anim, { zoom: 1.06, duration: 10.0, ease: 'power1.out' }, 0);
 
-            // 1–2: origin pin + label
-            if (originId) {
-                tl.to(pinState[originId], { s: 1, a: 1, duration: 0.45, ease: "back.out(1.9)" }, 1.05);
-                tl.to(labelState[originId], { a: 1, duration: 0.55, ease: "power2.out" }, 1.35);
-            }
+            // 1–2s: legend + heat fade
+            tl.to(anim, { legendA: 1, duration: 0.6, ease: 'power2.out' }, 1.05);
+            tl.to(anim, { heatA: 0.92, duration: 0.7, ease: 'power2.out' }, 1.15);
 
-            // camera zoom up through 8s
-            tl.to(anim, { zoom: camera.peakZoom, duration: 8.0, ease: "power2.out" }, 0.0);
+            // 2–3s: start breathing
+            tl.to(anim, { breathAmp: 0.22, duration: 0.9, ease: 'power2.out' }, 2.0);
 
-            // legs from 2s to 8s evenly
-            const legsStart = 2.0;
-            const legsEnd = 8.0;
-            const slot = (legsEnd - legsStart) / Math.max(1, arcData.length);
+            // 4–5s: callout beat
+            tl.to(anim, { calloutA: 1, duration: 0.35, ease: 'power2.out' }, 4.15);
+            tl.to(anim, { calloutA: 0, duration: 0.35, ease: 'power2.inOut' }, 5.15);
 
-            for (let i = 0; i < arcData.length; i++) {
-                const leg = arcData[i];
-                const slotStart = legsStart + i * slot;
+            // 6–7s: legend marker sweep
+            tl.set(anim, { markerA: 1, markerT: 0 }, 6.0);
+            tl.to(anim, { markerT: 1, duration: 1.0, ease: 'power1.inOut' }, 6.0);
+            tl.to(anim, { markerA: 0, duration: 0.25, ease: 'power2.out' }, 7.0);
 
-                const arcDur = slot * 0.62;
-                const pinDur = slot * 0.25;
-                const labelDur = slot * 0.30;
+            // 7–8s: peak
+            tl.to(anim, { breathAmp: 0.34, duration: 0.7, ease: 'power2.out' }, 7.0);
 
-                // emphasize + draw
-                tl.to(arcState[i], { emph: 1, duration: 0.12, ease: "power2.out" }, slotStart);
-                tl.to(arcState[i], { p: 1, duration: arcDur, ease: "power2.out" }, slotStart);
-
-                // camera pan to focus
-                const targetX = lerp(width / 2, leg.midFocus.x, camera.panStrength);
-                const targetY = lerp(height / 2, leg.midFocus.y, camera.panStrength);
-                tl.to(anim, { camX: targetX, camY: targetY, duration: arcDur, ease: "power2.out" }, slotStart);
-
-                // arrival
-                const dest = leg.toId;
-                tl.to(
-                    pinState[dest],
-                    { s: 1, a: 1, duration: pinDur, ease: "back.out(2.0)" },
-                    slotStart + arcDur - slot * 0.06
-                );
-                tl.to(labelState[dest], { a: 1, duration: labelDur, ease: "power2.out" }, slotStart + arcDur + slot * 0.05);
-
-                // settle older arcs
-                tl.to(arcState[i], { emph: 0.6, duration: 0.45, ease: "power2.out" }, slotStart + arcDur + slot * 0.10);
-            }
-
-            // bring country labels up a bit more
-            tl.to(anim, { countryA: 0.80, duration: 2.8, ease: "power2.out" }, 3.2);
-
-            // 8–9 hero pulse + final shock ring
-            tl.to(anim, { routePulse: 1, duration: 0.25, ease: "power2.out" }, 8.45);
-            tl.to(anim, { routePulse: 0, duration: 0.35, ease: "power2.inOut" }, 8.75);
-
-            tl.set(anim, { shockS: 0.2, shockA: 0 }, 8.45);
-            tl.to(anim, { shockA: 1, duration: 0.12, ease: "power2.out" }, 8.45);
-            tl.to(anim, { shockS: 1.35, duration: 0.55, ease: "power2.out" }, 8.45);
-            tl.to(anim, { shockA: 0, duration: 0.45, ease: "power2.inOut" }, 8.60);
-
-            // 9–10 end card + slight zoom-out & recenter
-            tl.to(anim, { zoom: camera.endZoom, duration: 1.0, ease: "power2.inOut" }, 9.0);
-            tl.to(anim, { camX: width / 2, camY: height / 2, duration: 1.0, ease: "power2.inOut" }, 9.0);
-            tl.to(anim, { endA: 1, duration: 0.55, ease: "power2.out" }, 9.20);
-            tl.to(anim, { titleA: 0.55, duration: 0.6, ease: "power2.inOut" }, 9.0);
+            // 8–9s: settle
+            tl.to(anim, { breathAmp: 0.18, duration: 0.9, ease: 'power2.inOut' }, 8.0);
 
             tlRef.current = tl;
 
-            // =========================
-            // RENDER PER FRAME
-            // =========================
-            const renderFrame = (timeS: number) => {
-                // camera
-                root.scale.set(anim.zoom);
-                root.x = width / 2 - anim.camX * anim.zoom;
-                root.y = height / 2 - anim.camY * anim.zoom;
-
-                // subtle “real map” parallax: nudge vignette/ocean glow slightly
-                const driftX = Math.sin(timeS * 0.5) * 6;
-                const driftY = Math.cos(timeS * 0.45) * 5;
-                vignette.x = driftX;
-                vignette.y = driftY;
-
-                // country labels fade
-                for (const t of countryTextNodes) t.alpha = anim.countryA * 0.62;
-
-                // pins + labels
-                for (const c of cities) {
-                    const pin = pinNodeById.get(c.id);
-                    const lab = labelNodeById.get(c.id);
-                    if (!pin || !lab) continue;
-
-                    const ps = clamp01(pinState[c.id].s);
-                    const pa = clamp01(pinState[c.id].a);
-                    const s = ps <= 0 ? 0 : backOut(ps);
-
-                    pin.scale.set(Math.max(0, s));
-                    pin.alpha = pa;
-
-                    const la = clamp01(labelState[c.id].a);
-                    lab.alpha = la;
-                    lab.y = (project(c.ll)?.y ?? lab.y) - 42 - (1 - la) * 10;
-                }
-
-                // arcs
-                arcsG.clear();
-                for (let i = 0; i < arcData.length; i++) {
-                    const p = clamp01(arcState[i].p);
-                    if (p <= 0) continue;
-
-                    const emph = clamp01(arcState[i].emph);
-                    const pulse = anim.routePulse;
-
-                    const coreA = clamp01(0.55 + (emph - 0.6) * 0.55 + pulse * 0.35);
-                    const glowA = clamp01(0.10 + (emph - 0.6) * 0.12 + pulse * 0.18);
-
-                    if (arcStyle.glowWidth > 0) {
-                        drawPartialPath(
-                            arcsG,
-                            arcData[i].pts,
-                            p,
-                            { color: palette.arcGlow, width: arcStyle.width + arcStyle.glowWidth, alpha: glowA },
-                            { enabled: arcStyle.dashed, on: arcStyle.dashOn, off: arcStyle.dashOff }
-                        );
-                    }
-
-                    drawPartialPath(
-                        arcsG,
-                        arcData[i].pts,
-                        p,
-                        { color: palette.arc, width: arcStyle.width, alpha: coreA },
-                        { enabled: arcStyle.dashed, on: arcStyle.dashOn, off: arcStyle.dashOff }
-                    );
-
-                    // plane dot
-                    if (arcStyle.planeDot && (emph > 0.75 || pulse > 0.2)) {
-                        const idx = Math.min(arcData[i].pts.length - 1, Math.floor(p * (arcData[i].pts.length - 1)));
-                        const pt = arcData[i].pts[idx];
-                        arcsG.circle(pt.x, pt.y, 5).fill({ color: palette.arc, alpha: 0.95 });
-                        arcsG.circle(pt.x, pt.y, 12).stroke({ color: palette.arcGlow, width: 2, alpha: 0.35 });
-                    }
-                }
-
-                // title/endcard
-                title.alpha = anim.titleA;
-                endPanel.alpha = anim.endA;
-                endText.alpha = anim.endA;
-
-                // final shock ring
-                shockG.clear();
-                shockG.alpha = anim.shockA;
-                const finalCity = cityById.get(finalId);
-                if (finalCity && anim.shockA > 0.001) {
-                    const p = project(finalCity.ll);
-                    if (p) {
-                        const r = 44 * anim.shockS;
-                        shockG.circle(p.x, p.y, r).stroke({ color: palette.pin, width: 5, alpha: clamp01(anim.shockA) });
-                        shockG.circle(p.x, p.y, r * 1.22).stroke({ color: palette.pin, width: 2, alpha: clamp01(anim.shockA) * 0.35 });
-                    }
-                }
-
-                app.render();
-            };
-
-            (app as any).__renderFrame = renderFrame;
-
-            // --- AI_END: GRAPHICS_LOGIC ---
-
-            setIsReady(true);
+            setReady(true);
+            continueRender(handle);
         };
 
-        setup();
+        setup().catch((e) => {
+            console.error(e);
+            continueRender(handle);
+        });
 
         return () => {
-            if (appRef.current) {
-                appRef.current.destroy(true, { children: true });
-                appRef.current = null;
-            }
-            if (tlRef.current) {
-                tlRef.current.kill();
-                tlRef.current = null;
-            }
-            setIsReady(false);
+            cancelled = true;
+            tlRef.current?.kill();
+            tlRef.current = null;
+            heatRef.current = null;
+            statesRef.current = [];
+            mapRef.current?.remove();
+            mapRef.current = null;
+            setReady(false);
         };
-    }, [width, height]);
+    }, [STATES_GEOJSON, OUTLINE_GEOJSON, handle]);
 
-    // Sync GSAP with Remotion frame
+    // drive per frame
     useEffect(() => {
-        if (!isReady || !tlRef.current) return;
+        if (!ready || !mapRef.current || !tlRef.current || !heatRef.current) return;
 
-        const tSec = frame / fps;
-        tlRef.current.seek(tSec);
+        const t = frame / fps;
+        tlRef.current.seek(t);
 
-        const app = appRef.current as any;
-        if (app?.__renderFrame) app.__renderFrame(tSec);
-        else appRef.current?.render();
-    }, [frame, fps, isReady]);
+        const map = mapRef.current as any;
+        const anim = map.__anim as any;
+
+        // UI overlay transform (camera feel, without reprojecting Leaflet every frame)
+        const wrap = mountRef.current?.parentElement as HTMLDivElement | null;
+        if (wrap) {
+            const dx = Math.sin(t * 0.55) * 4;
+            const dy = Math.cos(t * 0.50) * 3;
+            wrap.style.transform = `translate(${dx}px, ${dy}px) scale(${anim.zoom})`;
+            wrap.style.transformOrigin = '50% 50%';
+        }
+
+        // Pulse values + update heat + state fill
+        const w = 2 * Math.PI * PULSE_SPEED_HZ;
+
+        const recs = statesRef.current;
+        const heatPoints: Array<[number, number, number]> = [];
+
+        for (const r of recs) {
+            const cyc = 0.5 + 0.5 * Math.sin(w * t + r.phase); // 0..1
+            const amp = anim.breathAmp * (0.55 + 0.65 * r.base);
+
+            const eff = clamp01(r.base + (cyc - 0.5) * amp);
+            const rampT = clamp01(eff + (cyc - 0.5) * amp * 0.10);
+            const col = colorAt(COLOR_RAMP, rampT);
+
+            // choropleth fill
+            (r.layer as any).setStyle({
+                fillColor: col,
+                fillOpacity: anim.heatA * (0.22 + 0.50 * r.base),
+            });
+
+            // heat intensity (centroid glow)
+            const val = clamp01(r.base * (0.72 + 0.28 * Math.sin(w * t + r.phase))) * anim.heatA;
+            heatPoints.push([r.center.lat, r.center.lng, val]);
+        }
+
+        heatRef.current.setLatLngs(heatPoints);
+        heatRef.current.redraw();
+    }, [frame, fps, ready, COLOR_RAMP]);
+
+    // Legend gradient
+    const legendGradient = useMemo(() => {
+        const sorted = [...COLOR_RAMP].sort((a, b) => a.t - b.t);
+        return `linear-gradient(90deg, ${sorted.map((s) => `${s.color} ${Math.round(s.t * 100)}%`).join(', ')})`;
+    }, [COLOR_RAMP]);
+
+    // UI values (read anim safely)
+    const animNow = (mapRef.current as any)?.__anim ?? {
+        titleA: 0,
+        legendA: 0,
+        markerA: 0,
+        markerT: 0,
+        calloutA: 0,
+        hottestName: 'HOTSPOT',
+        hottestVal: 90,
+    };
 
     return (
-        <div
-            ref={containerRef}
-            style={{
-                width: "100%",
-                height: "100%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                background: "#000",
-            }}
-        />
+        <div style={{ width: '100%', height: '100%', position: 'relative', background: '#050913', overflow: 'hidden' }}>
+            {/* wrapper for camera transform */}
+            <div style={{ width: '100%', height: '100%' }} ref={mountRef} />
+
+            {/* Title */}
+            <div
+                style={{
+                    position: 'absolute',
+                    left: 60,
+                    top: 48,
+                    opacity: animNow.titleA,
+                    color: '#e9f1ff',
+                    fontFamily: 'Bebas Neue, Inter, Arial',
+                    fontSize: 64,
+                    letterSpacing: 2,
+                    fontWeight: 700,
+                    textShadow: '0 0 18px rgba(0,0,0,0.55)',
+                    pointerEvents: 'none',
+                }}
+            >
+                INDIA STATE HEATMAP
+            </div>
+
+            {/* Legend */}
+            <div
+                style={{
+                    position: 'absolute',
+                    right: 60,
+                    top: 56,
+                    width: 380,
+                    height: 104,
+                    opacity: animNow.legendA,
+                    borderRadius: 20,
+                    background: 'rgba(11,15,23,0.72)',
+                    border: '2px solid rgba(35,52,79,0.55)',
+                    padding: 18,
+                    boxSizing: 'border-box',
+                    color: '#e9f1ff',
+                    fontFamily: 'Inter, Arial',
+                    pointerEvents: 'none',
+                }}
+            >
+                <div style={{ fontSize: 20, fontWeight: 600, marginBottom: 12 }}>Intensity</div>
+                <div style={{ position: 'relative' }}>
+                    <div
+                        style={{
+                            width: 300,
+                            height: 16,
+                            borderRadius: 8,
+                            background: legendGradient,
+                            border: '2px solid rgba(35,52,79,0.55)',
+                        }}
+                    />
+                    <div
+                        style={{
+                            position: 'absolute',
+                            left: 0,
+                            top: -6,
+                            width: 14,
+                            height: 14,
+                            borderRadius: 999,
+                            background: '#e9f1ff',
+                            boxShadow: '0 0 18px rgba(233,241,255,0.55)',
+                            opacity: animNow.markerA,
+                            transform: `translateX(${clamp01(animNow.markerT) * 300}px)`,
+                        }}
+                    />
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 10, color: '#91a4c7', fontWeight: 600 }}>
+                    <span>Low</span>
+                    <span>High</span>
+                </div>
+            </div>
+
+            {/* Callout */}
+            <div
+                style={{
+                    position: 'absolute',
+                    left: 60,
+                    bottom: 60,
+                    width: 280,
+                    height: 72,
+                    opacity: animNow.calloutA,
+                    borderRadius: 16,
+                    background: 'rgba(11,15,23,0.78)',
+                    border: '2px solid rgba(35,52,79,0.55)',
+                    padding: '10px 14px',
+                    boxSizing: 'border-box',
+                    color: '#e9f1ff',
+                    fontFamily: 'Inter, Arial',
+                    pointerEvents: 'none',
+                }}
+            >
+                <div style={{ fontSize: 18, fontWeight: 800, marginBottom: 4 }}>{animNow.hottestName}</div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: '#91a4c7' }}>Activity {animNow.hottestVal}%</div>
+            </div>
+
+            {/* Hide Leaflet UI */}
+            <style>{`
+        .leaflet-control-container { display: none; }
+      `}</style>
+        </div>
     );
 };
