@@ -63,7 +63,7 @@
     "@remotion/media-parser": "4.0.407",
     "@remotion/media-utils": "4.0.407",
     "@remotion/motion-blur": "4.0.407",
-    "@remotion/noise": "4.0.407",
+    "@remotion/noise": "^4.0.407",
     "@remotion/openai-whisper": "4.0.407",
     "@remotion/paths": "4.0.407",
     "@remotion/player": "4.0.407",
@@ -177,6 +177,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@remotion/cli": "4.0.407",
+    "@types/chroma-js": "^3.1.2",
     "@types/cors": "^2.8.17",
     "@types/d3-shape": "^3.1.8",
     "@types/express": "^4.17.21",
