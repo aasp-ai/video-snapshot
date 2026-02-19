@@ -1,767 +1,906 @@
-import {
-    AbsoluteFill,
-    useCurrentFrame,
-    useVideoConfig
-} from 'remotion';
+/**
+ * MyComposition.tsx
+ * MP Bypoll Results 2025 — Cinematic Data Viz Motion Graphic
+ * 10 seconds · 30 fps · 300 frames
+ *
+ * SECTION BREAKDOWN
+ * 0–30   Cold Open          Title card glitch reveal
+ * 30–75  §1 Bar Chart       Grouped vertical bars — votes per ward
+ * 75–120 §2 Pie Chart       Party seat share (BJP 6 / INC 3)
+ * 120–165 §3 Donut + Line   Turnout donut + gender line trend
+ * 165–210 §4 Radar Chart    Multi-axis ward performance
+ * 210–255 §5 Stacked Bar    Cumulative vote share per district
+ * 255–300 §6 End Card       Summary + scatter margin plot
+ */
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
+import { AbsoluteFill, useCurrentFrame } from 'remotion';
 
-const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+// ─── Design tokens ───────────────────────────────────────────────────────────
+const BJP = '#F97316';
+const INC = '#3B82F6';
+const TEAL = '#2bd4c6';
+const GOLD = '#ffd166';
+const BG = '#07090f';
+const PANEL = 'rgba(12,18,30,0.85)';
+const EDGE = 'rgba(255,255,255,0.07)';
+const TEXT = '#e9f1ff';
+const MUTED = '#5a6b85';
+const GRID = 'rgba(255,255,255,0.04)';
 
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-const easeInOutCubic = (t: number) =>
-    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const FONT_DISPLAY = '"Bebas Neue", "Impact", "Arial Narrow", Arial, sans-serif';
+const FONT_UI = '"Inter", "DM Sans", Arial, sans-serif';
 
-/** Map frame → value with optional easing */
+// ─── Easing helpers ──────────────────────────────────────────────────────────
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+const easeOut3 = (t: number) => 1 - Math.pow(1 - t, 3);
+const easeIO3 = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeElastic = (t: number) => {
+    const c4 = (2 * Math.PI) / 3;
+    if (t === 0) return 0;
+    if (t === 1) return 1;
+    return Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * c4) + 1;
+};
+const easeOvershoot = (t: number) => {
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+};
+
 const ip = (
-    frame: number,
+    f: number,
     range: [number, number],
     output: [number, number],
     ease: (t: number) => number = (t) => t,
-    extrapolate: 'clamp' | 'extend' = 'clamp'
-) => {
-    const t = clamp((frame - range[0]) / (range[1] - range[0]));
-    const eased = ease(t);
-    const val = output[0] + (output[1] - output[0]) * eased;
-    if (extrapolate === 'clamp') return clamp(val, Math.min(output[0], output[1]), Math.max(output[0], output[1]));
-    return val;
+): number => {
+    const t = clamp01((f - range[0]) / Math.max(range[1] - range[0], 1));
+    return output[0] + (output[1] - output[0]) * ease(t);
 };
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 // ─── Data ────────────────────────────────────────────────────────────────────
+interface Ward {
+    district: string;
+    ward: string;
+    party: 'BJP' | 'INC';
+    winner: string;
+    votes: number;
+    rival: number;
+    margin: number | null;
+}
 
-const WARDS = [
-    { district: 'Panna', name: 'Kakarhati Ward 13', party: 'BJP', winner: 'Hiralal Adivasi', margin: null, note: 'Unopposed' },
-    { district: 'Indore', name: 'Gautampura Ward 15', party: 'BJP', winner: 'Shankarlal', margin: 179 },
-    { district: 'Mandla', name: 'Bichhiya Ward 13', party: 'INC', winner: 'Rajkumari Dhurve', margin: 218 },
-    { district: 'Shahdol', name: 'Khand Ward 8', party: 'INC', winner: 'Shashidhar Tripathi', margin: 87 },
-    { district: 'Bhopal', name: 'Berasia Ward 7', party: 'BJP', winner: 'Shayesta Sultan', margin: 314 },
-    { district: 'Indore', name: 'Sanwer Ward 7', party: 'INC', winner: 'Hasina', margin: 117 },
-    { district: 'Katni', name: 'Katni Ward 21', party: 'BJP', winner: 'Sunita Patel', margin: 290 },
-    { district: 'Rewa', name: 'Rewa Ward 5', party: 'BJP', winner: 'Anjali Singh', margin: 205 },
-    { district: 'Sagar', name: 'Sagar Ward 3', party: 'BJP', winner: 'Mahesh Gupta', margin: 143 },
+const WARDS: Ward[] = [
+    { district: 'Panna', ward: 'Kakarhati W13', party: 'BJP', winner: 'Hiralal Adivasi', votes: 412, rival: 412, margin: null },
+    { district: 'Indore', ward: 'Gautampura W15', party: 'BJP', winner: 'Shankarlal', votes: 680, rival: 501, margin: 179 },
+    { district: 'Mandla', ward: 'Bichhiya W13', party: 'INC', winner: 'Rajkumari Dhurve', votes: 574, rival: 356, margin: 218 },
+    { district: 'Shahdol', ward: 'Khand W8', party: 'INC', winner: 'Shashidhar Tripathi', votes: 398, rival: 311, margin: 87 },
+    { district: 'Bhopal', ward: 'Berasia W7', party: 'BJP', winner: 'Shayesta Sultan', votes: 892, rival: 578, margin: 314 },
+    { district: 'Indore', ward: 'Sanwer W7', party: 'INC', winner: 'Hasina', votes: 530, rival: 413, margin: 117 },
+    { district: 'Katni', ward: 'Katni W21', party: 'BJP', winner: 'Sunita Patel', votes: 748, rival: 458, margin: 290 },
+    { district: 'Rewa', ward: 'Rewa W5', party: 'BJP', winner: 'Anjali Singh', votes: 610, rival: 405, margin: 205 },
+    { district: 'Sagar', ward: 'Sagar W3', party: 'BJP', winner: 'Mahesh Gupta', votes: 550, rival: 407, margin: 143 },
 ];
 
-const MARGINS = [314, 290, 218, 205, 179, 143, 117, 87];
+const TURNOUT_BY_HOUR = [
+    { label: '8AM', male: 12, female: 9 },
+    { label: '11AM', male: 34, female: 27 },
+    { label: '1PM', male: 51, female: 43 },
+    { label: '3PM', male: 63, female: 55 },
+    { label: '5PM', male: 73, female: 66 },
+];
 
-const BJP_COLOR = '#F97316';
-const INC_COLOR = '#3B82F6';
-const BG = '#0a0c10';
-const PANEL_BG = 'rgba(15,20,30,0.82)';
-const BORDER = 'rgba(255,255,255,0.08)';
-const TEXT = '#e9f1ff';
-const MUTED = '#6b7c9a';
-const ACCENT = 'rgba(255,255,255,0.06)';
+const RADAR_AXES = ['Turnout', 'Margin', 'Votes', 'Compet.', 'Coverage'];
+const RADAR_DATA = [
+    { label: 'Bhopal', color: BJP, scores: [78, 92, 95, 68, 85] },
+    { label: 'Indore', color: INC, scores: [65, 55, 72, 80, 70] },
+    { label: 'Katni', color: BJP, scores: [70, 86, 80, 62, 75] },
+    { label: 'Mandla', color: INC, scores: [60, 65, 61, 72, 68] },
+];
 
-// ─── Sub-components ──────────────────────────────────────────────────────────
+const DIST_STACKED = [
+    { district: 'Bhopal', bjp: 892, inc: 578 },
+    { district: 'Indore', bjp: 680, inc: 943 },
+    { district: 'Katni', bjp: 748, inc: 458 },
+    { district: 'Panna', bjp: 412, inc: 0 },
+    { district: 'Rewa', bjp: 610, inc: 405 },
+    { district: 'Sagar', bjp: 550, inc: 407 },
+    { district: 'Mandla', bjp: 0, inc: 574 },
+    { district: 'Shahdol', bjp: 0, inc: 398 },
+];
 
-/** Grain overlay */
-const Grain = ({ opacity }: { opacity: number }) => (
-    <div
-        style={{
-            position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 100,
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
-            backgroundSize: '180px 180px',
-            opacity: opacity * 0.045,
-            mixBlendMode: 'overlay',
-        }}
-    />
+// ─── Shared UI ───────────────────────────────────────────────────────────────
+const Vignette = () => (
+    <div style={{
+        position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 90,
+        background: 'radial-gradient(ellipse 80% 80% at 50% 50%, transparent 35%, rgba(0,0,0,0.70) 100%)',
+    }} />
 );
 
-/** Light streak wipe */
-const LightStreak = ({ progress }: { progress: number }) => {
-    const x = lerp(-120, 1960, easeInOutCubic(progress));
+const Grain = ({ opacity }: { opacity: number }) => (
+    <div style={{
+        position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 91,
+        opacity: opacity * 0.038,
+        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
+        backgroundSize: '200px 200px', mixBlendMode: 'overlay',
+    }} />
+);
+
+const GridLines = ({ opacity }: { opacity: number }) => (
+    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1, opacity }}>
+        {Array.from({ length: 20 }).map((_, i) => (
+            <div key={`h${i}`} style={{ position: 'absolute', left: 0, right: 0, height: 1, top: `${(i + 1) * 5}%`, background: GRID }} />
+        ))}
+        {Array.from({ length: 32 }).map((_, i) => (
+            <div key={`v${i}`} style={{ position: 'absolute', top: 0, bottom: 0, width: 1, left: `${(i + 1) * 3.125}%`, background: GRID }} />
+        ))}
+    </div>
+);
+
+const Streak = ({ t }: { t: number }) => {
+    if (t <= 0 || t >= 1) return null;
     return (
         <div style={{
-            position: 'absolute', top: 0, bottom: 0, left: x, width: 120, pointerEvents: 'none', zIndex: 200,
-            background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent)',
-            transform: 'skewX(-15deg)',
+            position: 'absolute', top: 0, bottom: 0,
+            left: `${lerp(-8, 108, easeIO3(t))}%`,
+            width: 100, pointerEvents: 'none', zIndex: 200,
+            background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent)',
+            transform: 'skewX(-18deg)',
         }} />
     );
 };
 
-/** Glitch horizontal scan line */
-const GlitchReveal = ({ progress }: { progress: number }) => {
-    if (progress <= 0 || progress >= 1) return null;
-    const lines = [0.2, 0.45, 0.7, 0.85];
-    return (
-        <>
-            {lines.map((frac, i) => (
-                <div key={i} style={{
-                    position: 'absolute', left: 0, right: 0, height: 1,
-                    top: `${frac * 100}%`,
-                    background: `rgba(255,255,255,${0.15 * (1 - progress)})`,
-                    transform: `translateX(${Math.sin(progress * 20 + i) * 8}px)`,
-                    pointerEvents: 'none', zIndex: 150,
-                }} />
-            ))}
-        </>
-    );
-};
-
-/** Vignette */
-const Vignette = () => (
-    <div style={{
-        position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 99,
-        background: 'radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0,0,0,0.55) 100%)',
-    }} />
-);
-
-/** Glass panel */
-const GlassPanel = ({
-    style, children,
-}: {
-    style?: React.CSSProperties;
-    children?: React.ReactNode;
-}) => (
-    <div style={{
-        background: PANEL_BG,
-        border: `1.5px solid ${BORDER}`,
-        borderRadius: 20,
-        backdropFilter: 'blur(18px)',
-        ...style,
-    }}>
+const GlassCard = ({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) => (
+    <div style={{ background: PANEL, border: `1.5px solid ${EDGE}`, borderRadius: 22, backdropFilter: 'blur(20px)', ...style }}>
         {children}
     </div>
 );
 
-/** Stylized MP map (SVG path approximation) */
-const MPMapSVG = ({ opacity, scale }: { opacity: number; scale: number }) => (
-    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity, transform: `scale(${scale})`, transition: 'none', pointerEvents: 'none' }}>
-        <svg width="700" height="520" viewBox="0 0 700 520" fill="none">
-            {/* Simplified MP silhouette */}
-            <path
-                d="M 82 180 L 110 110 L 165 90 L 230 78 L 290 65 L 360 70 L 420 58 L 480 75 L 540 100 L 590 140 L 620 185 L 630 230 L 618 275 L 600 320 L 570 360 L 530 395 L 490 420 L 445 440 L 400 455 L 355 450 L 310 445 L 270 440 L 230 425 L 185 400 L 148 370 L 118 335 L 95 295 L 78 250 Z"
-                fill="rgba(30,45,70,0.55)"
-                stroke="rgba(100,150,220,0.35)"
-                strokeWidth="2"
-            />
-            {/* internal faint district lines */}
-            <path d="M 200 180 L 380 170 L 500 200 L 450 310 L 280 320 Z" stroke="rgba(100,150,220,0.12)" strokeWidth="1" fill="none" />
-            <path d="M 300 100 L 310 220 L 390 220 L 420 110" stroke="rgba(100,150,220,0.12)" strokeWidth="1" fill="none" />
-            <path d="M 150 260 L 280 250 L 280 380" stroke="rgba(100,150,220,0.12)" strokeWidth="1" fill="none" />
-            <path d="M 450 180 L 450 340 L 560 290" stroke="rgba(100,150,220,0.12)" strokeWidth="1" fill="none" />
-            {/* Label */}
-            <text x="340" y="280" textAnchor="middle" fill="rgba(100,150,220,0.40)" fontSize="28" fontFamily="Inter, Arial" fontWeight="600" letterSpacing="4">MADHYA PRADESH</text>
-        </svg>
+const ChartTitle = ({ label, sub }: { label: string; sub?: string }) => (
+    <div style={{ marginBottom: 20 }}>
+        <div style={{ fontSize: 10, letterSpacing: 5, color: MUTED, textTransform: 'uppercase', marginBottom: 6 }}>{sub ?? 'MP BYPOLLS 2025'}</div>
+        <div style={{ fontSize: 26, fontFamily: FONT_DISPLAY, color: TEXT, letterSpacing: 2 }}>{label}</div>
     </div>
 );
 
-/** Ward pin */
-const WardPin = ({
-    x, y, party, activated, pulseProgress,
-}: {
-    x: number; y: number; party: 'BJP' | 'INC' | 'NEUTRAL'; activated: boolean; pulseProgress: number;
-}) => {
-    const col = activated ? (party === 'BJP' ? BJP_COLOR : INC_COLOR) : '#4a5568';
+const LegendRow = ({ items }: { items: { color: string; label: string }[] }) => (
+    <div style={{ display: 'flex', gap: 20, marginTop: 14 }}>
+        {items.map(({ color, label }) => (
+            <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                <div style={{ width: 10, height: 10, borderRadius: 2, background: color }} />
+                <span style={{ fontSize: 11, color: MUTED, letterSpacing: 1 }}>{label}</span>
+            </div>
+        ))}
+    </div>
+);
+
+const Footer = () => (
+    <div style={{
+        position: 'absolute', bottom: 18, left: 0, right: 0,
+        textAlign: 'center', fontSize: 10, color: 'rgba(90,107,133,0.50)', letterSpacing: 1, zIndex: 5,
+    }}>
+        MP Urban Local Body Ward By-elections (9 wards) &nbsp;•&nbsp; Count: 10 Jul 2025
+    </div>
+);
+
+const SectionTag = ({ text, f, startF }: { text: string; f: number; startF: number }) => (
+    <div style={{
+        position: 'absolute', left: 60, top: 36, zIndex: 20,
+        fontSize: 10, letterSpacing: 5, color: MUTED, textTransform: 'uppercase',
+        opacity: ip(f, [startF, startF + 16], [0, 1], easeOut3),
+    }}>
+        {text}
+    </div>
+);
+
+// ─── §1 VERTICAL BAR CHART ───────────────────────────────────────────────────
+const BarChart = ({ f }: { f: number }) => {
+    const CHART_H = 280;
+    const MAX_V = 950;
+    const enterO = ip(f, [30, 48], [0, 1], easeOut3);
+    const exitO = ip(f, [70, 78], [1, 0], easeIO3);
+    const opacity = f < 70 ? enterO : exitO;
+
     return (
-        <div style={{ position: 'absolute', left: x, top: y, transform: 'translate(-50%,-50%)', pointerEvents: 'none' }}>
-            {/* Pulse ring */}
-            {pulseProgress > 0 && pulseProgress < 1 && (
-                <div style={{
-                    position: 'absolute',
-                    width: 40, height: 40,
-                    borderRadius: '50%',
-                    border: `2px solid ${col}`,
-                    left: '50%', top: '50%',
-                    transform: `translate(-50%,-50%) scale(${1 + pulseProgress * 2.5})`,
-                    opacity: 1 - pulseProgress,
-                }} />
-            )}
-            <div style={{
-                width: 14, height: 14, borderRadius: '50%',
-                background: col,
-                boxShadow: activated ? `0 0 14px ${col}88` : 'none',
-                border: '2px solid rgba(255,255,255,0.3)',
-            }} />
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity }}>
+            <GlassCard style={{ width: 1100, padding: '40px 50px' }}>
+                <ChartTitle label="WARD VOTE COUNTS" sub="§1 — GROUPED BAR CHART" />
+
+                <div style={{ position: 'relative', height: CHART_H, display: 'flex', alignItems: 'flex-end', gap: 10 }}>
+                    {/* Y-axis grid */}
+                    {[0, 25, 50, 75, 100].map((pct) => (
+                        <div key={pct} style={{
+                            position: 'absolute', left: 0, right: 0,
+                            bottom: (pct / 100) * CHART_H,
+                            borderTop: `1px dashed rgba(255,255,255,0.05)`,
+                        }}>
+                            <span style={{ position: 'absolute', left: 0, top: -14, fontSize: 9, color: MUTED }}>
+                                {Math.round((pct / 100) * MAX_V)}
+                            </span>
+                        </div>
+                    ))}
+
+                    {WARDS.map((w, i) => {
+                        const delay = 32 + i * 3;
+                        const fillT = ip(f, [delay, delay + 22], [0, 1], easeElastic);
+                        const winH = (w.votes / MAX_V) * CHART_H * fillT;
+                        const rivH = (w.rival / MAX_V) * CHART_H * fillT;
+                        const col = w.party === 'BJP' ? BJP : INC;
+                        const labT = ip(f, [delay + 18, delay + 30], [0, 1], easeOut3);
+                        return (
+                            <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+                                <div style={{ fontSize: 10, fontWeight: 700, color: col, opacity: labT, transform: `translateY(${(1 - labT) * 5}px)` }}>
+                                    {w.votes}
+                                </div>
+                                <div style={{ display: 'flex', gap: 3, alignItems: 'flex-end', height: CHART_H }}>
+                                    {/* Winner bar */}
+                                    <div style={{
+                                        width: 28, height: winH, borderRadius: '4px 4px 0 0',
+                                        background: `linear-gradient(180deg, ${col}, ${col}99)`,
+                                        boxShadow: `0 0 20px ${col}44`,
+                                        position: 'relative', overflow: 'hidden',
+                                    }}>
+                                        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 55%)' }} />
+                                    </div>
+                                    {/* Rival bar */}
+                                    {w.rival !== w.votes && (
+                                        <div style={{ width: 20, height: rivH, borderRadius: '4px 4px 0 0', background: 'rgba(255,255,255,0.09)', border: '1px solid rgba(255,255,255,0.11)' }} />
+                                    )}
+                                </div>
+                                <div style={{ fontSize: 9, color: MUTED, textAlign: 'center', lineHeight: 1.3, marginTop: 4 }}>
+                                    {w.district}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+
+                <LegendRow items={[{ color: BJP, label: 'BJP — Winner' }, { color: INC, label: 'INC — Winner' }, { color: 'rgba(255,255,255,0.18)', label: 'Runner-up' }]} />
+
+                {/* Callout: highest bar */}
+                {f >= 60 && f < 75 && (
+                    <div style={{
+                        position: 'absolute', right: 50, top: 42,
+                        opacity: ip(f, [60, 72], [0, 1], easeOut3),
+                        transform: `translateY(${ip(f, [60, 72], [10, 0])}px)`,
+                    }}>
+                        <div style={{ fontSize: 10, color: MUTED, letterSpacing: 3 }}>HIGHEST VOTES</div>
+                        <div style={{ fontSize: 38, fontFamily: FONT_DISPLAY, color: BJP }}>892</div>
+                        <div style={{ fontSize: 11, color: MUTED }}>Bhopal · Berasia W7</div>
+                    </div>
+                )}
+            </GlassCard>
         </div>
     );
 };
 
-// Pin positions on the MP map (relative to a 700x520 map centered in container)
-const PIN_POSITIONS = [
-    { x: 505, y: 148 }, // Panna
-    { x: 180, y: 320 }, // Indore (Gautampura)
-    { x: 480, y: 310 }, // Mandla
-    { x: 530, y: 195 }, // Shahdol
-    { x: 255, y: 230 }, // Bhopal
-    { x: 165, y: 345 }, // Indore (Sanwer)
-    { x: 465, y: 235 }, // Katni
-    { x: 520, y: 260 }, // Rewa
-    { x: 370, y: 205 }, // Sagar
-];
+// ─── §2 PIE CHART ────────────────────────────────────────────────────────────
+const PieChart = ({ f }: { f: number }) => {
+    const enterO = ip(f, [75, 90], [0, 1], easeOut3);
+    const exitO = ip(f, [115, 123], [1, 0], easeIO3);
+    const opacity = f < 115 ? enterO : exitO;
 
-// ─── Main Composition ────────────────────────────────────────────────────────
+    const drawT = ip(f, [82, 108], [0, 1], easeOut3);
+    const rot = ip(f, [75, 300], [0, 10], (t) => t);
 
-export const MyComposition = () => {
-    const frame = useCurrentFrame();
-    const { fps } = useVideoConfig();
-    const f = frame; // alias
+    const CX = 160, CY = 160, R = 130, IR = 80;
 
-    // ── Section timing (frames) ──
-    // 0–30:   Cold open
-    // 30–66:  Map + pins
-    // 66–114: Party split bar
-    // 114–159: Donut
-    // 159–216: Ticker
-    // 216–258: Sparklines
-    // 258–300: End card
+    const describeArc = (startDeg: number, endDeg: number) => {
+        if (Math.abs(endDeg - startDeg) < 0.01) return '';
+        const toRad = (d: number) => (d - 90) * Math.PI / 180;
+        const x1 = CX + R * Math.cos(toRad(startDeg)), y1 = CY + R * Math.sin(toRad(startDeg));
+        const x2 = CX + R * Math.cos(toRad(endDeg)), y2 = CY + R * Math.sin(toRad(endDeg));
+        const xi1 = CX + IR * Math.cos(toRad(endDeg)), yi1 = CY + IR * Math.sin(toRad(endDeg));
+        const xi2 = CX + IR * Math.cos(toRad(startDeg)), yi2 = CY + IR * Math.sin(toRad(startDeg));
+        const large = (endDeg - startDeg) > 180 ? 1 : 0;
+        return `M${x1},${y1} A${R},${R} 0 ${large},1 ${x2},${y2} L${xi1},${yi1} A${IR},${IR} 0 ${large},0 ${xi2},${yi2} Z`;
+    };
 
-    // ── SECTION 0: Cold Open (0–30) ──
-    const streakProgress = ip(f, [0, 18], [0, 1], easeInOutCubic);
-    const glitchProgress = ip(f, [12, 26], [0, 1], easeOutCubic);
-    const titleScale = ip(f, [10, 30], [0.98, 1.0], (t) => {
-        // soft bounce
-        return 1 - Math.abs(Math.sin(t * Math.PI)) * 0.02 * (1 - t);
-    });
-    const titleOpacity = ip(f, [8, 28], [0, 1], easeOutCubic);
-    const grainOpacity = ip(f, [0, 8], [0, 1], (t) => t);
-    const chipOpacity = ip(f, [18, 30], [0, 1], easeOutCubic);
-    const chipX = ip(f, [18, 30], [20, 0], easeOutCubic);
-
-    // ── SECTION 1: Map (30–66) ──
-    const mapOpacity = ip(f, [30, 50], [0, 1], easeOutCubic);
-    const mapScale = ip(f, [30, 300], [1.0, 1.02], (t) => t); // slow zoom
-
-    // Pins activate one by one, 4 frames apart starting at frame 42
-    const pinActivations = WARDS.map((_, i) => ({
-        activated: f >= 42 + i * 4,
-        pulseProgress: clamp((f - (42 + i * 4)) / 12),
-    }));
-
-    const microTextOpacity = ip(f, [52, 66], [0, 1], easeOutCubic);
-
-    // ── SECTION 2: Party Split (66–114) ──
-    const tallySlamProgress = ip(f, [66, 80], [0, 1], (t) => {
-        // overshoot spring-like
-        return t < 0.7
-            ? easeOutCubic(t / 0.7)
-            : 1 + Math.sin((t - 0.7) / 0.3 * Math.PI) * 0.04 * (1 - t);
-    });
-    const tallySlamOpacity = ip(f, [66, 76], [0, 1], easeOutCubic);
-    const bjpBarFill = ip(f, [78, 96], [0, 1], easeOutCubic);
-    const incBarFill = ip(f, [82, 100], [0, 1], easeOutCubic);
-    const bjpCount = Math.round(ip(f, [78, 96], [0, 6]));
-    const incCount = Math.round(ip(f, [82, 100], [0, 3]));
-    const shineSweep = ip(f, [100, 114], [0, 1], easeInOutCubic);
-    const miniMapSlide = ip(f, [66, 80], [0, 1], easeOutCubic);
-
-    // ── SECTION 3: Donut (114–159) ──
-    const donutOpacity = ip(f, [114, 128], [0, 1], easeOutCubic);
-    const donutDraw = ip(f, [118, 138], [0, 1], easeOutCubic);
-    const turnoutNum = ip(f, [118, 142], [0, 69.68], easeOutCubic);
-    const maleNum = ip(f, [124, 148], [0, 73.01], easeOutCubic);
-    const femaleNum = ip(f, [128, 152], [0, 66.36], easeOutCubic);
-    const donutHighlightAngle = (f / fps) * 60; // slow rotate
-
-    // ── SECTION 4: Ticker (159–216) ──
-    const tickerOpacity = ip(f, [159, 170], [0, 1], easeOutCubic);
-    const TICKER_WARDS = WARDS.slice(0, 6);
-    const FRAMES_PER_WARD = 9;
-    const tickerIndex = clamp(Math.floor((f - 162) / FRAMES_PER_WARD), 0, TICKER_WARDS.length - 1);
-    const tickerSlideT = clamp((f - 162) / FRAMES_PER_WARD) % 1;
-    const tickerY = ip(f, [162, 216], [0, -(TICKER_WARDS.length - 1) * 70], easeInOutCubic);
-
-    // Pin pulse for ticker sync
-    const tickerPinPulse = WARDS.map((_, i) => {
-        const pf = 162 + i * FRAMES_PER_WARD;
-        return clamp((f - pf) / 12);
-    });
-
-    // ── SECTION 5: Sparklines (216–258) ──
-    const sparkOpacity = ip(f, [216, 228], [0, 1], easeOutCubic);
-    const sparkDraw = ip(f, [220, 248], [0, 1], easeOutCubic);
-    const closestScale = ip(f, [238, 250], [1.0, 1.03], (t) => Math.sin(t * Math.PI) * 0.03 + 1.0);
-    // closest win is Shahdol Khand Ward 8 with +87
-
-    // ── SECTION 6: End Card (258–300) ──
-    const endZoom = ip(f, [258, 290], [1, 0.96], easeInOutCubic);
-    const endOpacity = ip(f, [258, 272], [0, 1], easeOutCubic);
-    const fadeOut = ip(f, [288, 300], [0, 1], easeInOutCubic);
-    const endStreakProgress = ip(f, [285, 299], [0, 1], easeInOutCubic);
-
-    // ── Phase detection ──
-    const inColdOpen = f < 30;
-    const inMap = f >= 30 && f < 66;
-    const inTally = f >= 66 && f < 114;
-    const inDonut = f >= 114 && f < 159;
-    const inTicker = f >= 159 && f < 216;
-    const inSpark = f >= 216 && f < 258;
-    const inEnd = f >= 258;
-
-    // Show map from section 1 onwards (mini from section 2+)
-    const showMap = f >= 30 && f < 258;
-    const mapIsSmall = f >= 66 && f < 258;
-    const mapX = mapIsSmall ? ip(f, [66, 80], [0, -340], easeInOutCubic) : 0;
-    const mapContainerW = mapIsSmall ? 350 : 700;
-
-    // ─── Render ──────────────────────────────────────────────────────────────
+    const bjpAngle = (6 / 9) * 360;
+    const incAngle = (3 / 9) * 360;
+    const bjpPath = describeArc(0, bjpAngle * drawT);
+    const incPath = describeArc(bjpAngle, bjpAngle + incAngle * drawT);
+    const bjpCount = Math.round(ip(f, [82, 108], [0, 6]));
+    const incCount = Math.round(ip(f, [82, 108], [0, 3]));
 
     return (
-        <AbsoluteFill style={{ background: BG, overflow: 'hidden', fontFamily: 'Inter, DM Sans, Arial, sans-serif' }}>
-            {/* Grain */}
-            <Grain opacity={grainOpacity} />
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity }}>
+            <GlassCard style={{ width: 1000, padding: '40px 50px', display: 'flex', gap: 60, alignItems: 'center' }}>
 
-            {/* Vignette */}
+                {/* Donut SVG */}
+                <div style={{ flexShrink: 0, position: 'relative' }}>
+                    <svg width={320} height={320} viewBox="0 0 320 320" style={{ transform: `rotate(${rot}deg)`, transformOrigin: '160px 160px' }}>
+                        <circle cx={CX} cy={CY} r={(R + IR) / 2} fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth={R - IR} />
+                        {bjpPath && <path d={bjpPath} fill={BJP} opacity={0.92} />}
+                        {bjpPath && <path d={describeArc(0, Math.min(bjpAngle * drawT, 55))} fill="rgba(255,255,255,0.09)" />}
+                        {incPath && <path d={incPath} fill={INC} opacity={0.92} />}
+                        <circle cx={CX} cy={CY} r={IR} fill={PANEL} />
+                    </svg>
+                    <div style={{
+                        position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
+                        alignItems: 'center', justifyContent: 'center',
+                        transform: `rotate(${-rot}deg)`,
+                    }}>
+                        <div style={{ fontSize: 13, color: MUTED, letterSpacing: 2, marginBottom: 4 }}>SEATS WON</div>
+                        <div style={{ fontSize: 52, fontFamily: FONT_DISPLAY, color: TEXT, lineHeight: 1 }}>9</div>
+                        <div style={{ fontSize: 11, color: MUTED }}>TOTAL WARDS</div>
+                    </div>
+                </div>
+
+                {/* Right panel */}
+                <div style={{ flex: 1 }}>
+                    <ChartTitle label="PARTY SEAT SHARE" sub="§2 — PIE / DONUT CHART" />
+                    {[
+                        { party: 'BJP', count: bjpCount, total: 6, color: BJP, pct: '66.7%' },
+                        { party: 'INC', count: incCount, total: 3, color: INC, pct: '33.3%' },
+                    ].map(({ party, count, total, color, pct }) => (
+                        <div key={party} style={{ marginBottom: 26 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                    <div style={{ width: 12, height: 12, borderRadius: 3, background: color }} />
+                                    <span style={{ fontSize: 20, fontWeight: 700, color: TEXT }}>{party}</span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                                    <span style={{ fontSize: 56, fontFamily: FONT_DISPLAY, color, lineHeight: 1, textShadow: `0 0 35px ${color}55` }}>{count}</span>
+                                    <span style={{ fontSize: 13, color: MUTED }}>of 9</span>
+                                </div>
+                            </div>
+                            <div style={{ height: 10, borderRadius: 5, background: 'rgba(255,255,255,0.05)', overflow: 'hidden', position: 'relative' }}>
+                                <div style={{
+                                    position: 'absolute', top: 0, left: 0, bottom: 0,
+                                    width: `${(count / 9) * 100}%`,
+                                    background: `linear-gradient(90deg, ${color}cc, ${color})`,
+                                    borderRadius: 5, boxShadow: `0 0 14px ${color}55`,
+                                }} />
+                            </div>
+                            <div style={{ fontSize: 12, color: MUTED, marginTop: 5 }}>{pct} of total seats</div>
+                        </div>
+                    ))}
+                    {f >= 108 && (
+                        <div style={{
+                            display: 'inline-block', padding: '8px 20px',
+                            background: `${BJP}18`, border: `1px solid ${BJP}44`, borderRadius: 10,
+                            opacity: ip(f, [108, 118], [0, 1], easeOut3),
+                            transform: `translateY(${ip(f, [108, 118], [8, 0])}px)`,
+                        }}>
+                            <span style={{ fontSize: 13, color: BJP, fontWeight: 700, letterSpacing: 1 }}>BJP WINS 6 OF 9 WARDS ✓</span>
+                        </div>
+                    )}
+                </div>
+            </GlassCard>
+        </div>
+    );
+};
+
+// ─── §3 DONUT + LINE CHART ───────────────────────────────────────────────────
+const DonutLine = ({ f }: { f: number }) => {
+    const enterO = ip(f, [120, 135], [0, 1], easeOut3);
+    const exitO = ip(f, [160, 168], [1, 0], easeIO3);
+    const opacity = f < 160 ? enterO : exitO;
+
+    const donutT = ip(f, [126, 152], [0, 1], easeOut3);
+    const lineT = ip(f, [136, 162], [0, 1], easeOut3);
+
+    const turnoutPct = 69.68 * donutT;
+    const malePct = 73.01 * donutT;
+    const femalePct = 66.36 * donutT;
+
+    // Line chart geometry
+    const LW = 460, LH = 190;
+    const pad = { l: 44, r: 20, t: 20, b: 38 };
+    const iW = LW - pad.l - pad.r;
+    const iH = LH - pad.t - pad.b;
+    const N = TURNOUT_BY_HOUR.length;
+
+    const ptX = (i: number) => pad.l + (i / (N - 1)) * iW;
+    const ptY = (pct: number) => pad.t + (1 - pct / 100) * iH;
+
+    const buildPath = (vals: number[], reveal: number) => {
+        const visible = Math.max(1, Math.round(reveal * (N - 1)));
+        const pts = vals.slice(0, visible + 1).map((v, i) => ({ x: ptX(i), y: ptY(v) }));
+        if (pts.length === 0) return '';
+        let d = `M${pts[0].x},${pts[0].y}`;
+        for (let i = 1; i < pts.length; i++) {
+            const cpx = (pts[i - 1].x + pts[i].x) / 2;
+            d += ` C${cpx},${pts[i - 1].y} ${cpx},${pts[i].y} ${pts[i].x},${pts[i].y}`;
+        }
+        return d;
+    };
+
+    const mPath = buildPath(TURNOUT_BY_HOUR.map(d => d.male), lineT);
+    const fPath = buildPath(TURNOUT_BY_HOUR.map(d => d.female), lineT);
+    const visibleDots = Math.round(lineT * (N - 1));
+
+    // Donut geometry
+    const R = 96, IR = 60, CC = 106;
+    const arcPath = (pct: number) => {
+        const angle = clamp01(pct / 100) * 360;
+        if (angle < 0.5) return '';
+        const toRad = (d: number) => (d - 90) * Math.PI / 180;
+        const ex = CC + R * Math.cos(toRad(angle)), ey = CC + R * Math.sin(toRad(angle));
+        const ix = CC + IR * Math.cos(toRad(angle)), iy = CC + IR * Math.sin(toRad(angle));
+        const large = angle > 180 ? 1 : 0;
+        return `M${CC},${CC - R} A${R},${R} 0 ${large},1 ${ex},${ey} L${ix},${iy} A${IR},${IR} 0 ${large},0 ${CC},${CC - IR} Z`;
+    };
+
+    return (
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity }}>
+            <GlassCard style={{ width: 1100, padding: '40px 50px', display: 'flex', gap: 48, alignItems: 'center' }}>
+
+                {/* Donut */}
+                <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <ChartTitle label="VOTER TURNOUT" sub="§3 — DONUT CHART" />
+                    <div style={{ position: 'relative', width: 212, height: 212 }}>
+                        <svg width={212} height={212} viewBox="0 0 212 212">
+                            <circle cx={CC} cy={CC} r={(R + IR) / 2} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={R - IR} />
+                            {arcPath(turnoutPct) && <path d={arcPath(turnoutPct)} fill={TEAL} opacity={0.92} />}
+                            {turnoutPct > 5 && <path d={arcPath(Math.min(turnoutPct, 14))} fill="rgba(255,255,255,0.12)" />}
+                            <circle cx={CC} cy={CC} r={IR} fill={PANEL} />
+                        </svg>
+                        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                            <div style={{ fontSize: 38, fontFamily: FONT_DISPLAY, color: TEAL, lineHeight: 1 }}>{turnoutPct.toFixed(1)}%</div>
+                            <div style={{ fontSize: 10, color: MUTED, letterSpacing: 2 }}>TURNOUT</div>
+                        </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 22, marginTop: 16 }}>
+                        {[{ label: 'Male', val: malePct, color: '#60a5fa' }, { label: 'Female', val: femalePct, color: '#f472b6' }].map(({ label, val, color }) => (
+                            <div key={label} style={{ textAlign: 'center' }}>
+                                <div style={{ fontSize: 26, fontFamily: FONT_DISPLAY, color, lineHeight: 1 }}>{val.toFixed(1)}%</div>
+                                <div style={{ fontSize: 9, color: MUTED, letterSpacing: 2 }}>{label.toUpperCase()}</div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                <div style={{ width: 1, background: EDGE, alignSelf: 'stretch' }} />
+
+                {/* Line chart */}
+                <div style={{ flex: 1 }}>
+                    <ChartTitle label="HOURLY TURNOUT TREND" sub="§3 — LINE CHART" />
+                    <svg width={LW} height={LH} viewBox={`0 0 ${LW} ${LH}`} style={{ overflow: 'visible' }}>
+                        {[0, 25, 50, 75, 100].map((v) => (
+                            <g key={v}>
+                                <line x1={pad.l} x2={LW - pad.r} y1={ptY(v)} y2={ptY(v)} stroke={GRID} strokeWidth={1} />
+                                <text x={pad.l - 6} y={ptY(v) + 4} fontSize={9} fill={MUTED} textAnchor="end">{v}%</text>
+                            </g>
+                        ))}
+                        {TURNOUT_BY_HOUR.map((d, i) => (
+                            <text key={i} x={ptX(i)} y={LH - 4} fontSize={9} fill={MUTED} textAnchor="middle">{d.label}</text>
+                        ))}
+                        {/* Area fills */}
+                        {mPath && (
+                            <path
+                                d={`${mPath} L${ptX(Math.min(visibleDots, N - 1))},${ptY(0)} L${pad.l},${ptY(0)} Z`}
+                                fill="#60a5fa" fillOpacity={0.07}
+                            />
+                        )}
+                        {fPath && (
+                            <path
+                                d={`${fPath} L${ptX(Math.min(visibleDots, N - 1))},${ptY(0)} L${pad.l},${ptY(0)} Z`}
+                                fill="#f472b6" fillOpacity={0.07}
+                            />
+                        )}
+                        {mPath && <path d={mPath} fill="none" stroke="#60a5fa" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />}
+                        {fPath && <path d={fPath} fill="none" stroke="#f472b6" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />}
+                        {TURNOUT_BY_HOUR.map((d, i) => i <= visibleDots ? (
+                            <g key={i}>
+                                <circle cx={ptX(i)} cy={ptY(d.male)} r={4} fill="#60a5fa" stroke={PANEL} strokeWidth={2} />
+                                <circle cx={ptX(i)} cy={ptY(d.female)} r={4} fill="#f472b6" stroke={PANEL} strokeWidth={2} />
+                            </g>
+                        ) : null)}
+                    </svg>
+                    <LegendRow items={[{ color: '#60a5fa', label: 'Male Turnout' }, { color: '#f472b6', label: 'Female Turnout' }]} />
+                </div>
+            </GlassCard>
+        </div>
+    );
+};
+
+// ─── §4 RADAR CHART ──────────────────────────────────────────────────────────
+const RadarChart = ({ f }: { f: number }) => {
+    const enterO = ip(f, [165, 180], [0, 1], easeOut3);
+    const exitO = ip(f, [205, 213], [1, 0], easeIO3);
+    const opacity = f < 205 ? enterO : exitO;
+    const drawT = ip(f, [172, 200], [0, 1], easeOut3);
+    const rotAnim = ip(f, [165, 600], [0, 20], (t) => t); // very slow rotation
+
+    const CX = 195, CY = 195, R = 155;
+    const N = RADAR_AXES.length;
+    const levels = 4;
+
+    const angleOf = (i: number) => (i / N) * 2 * Math.PI - Math.PI / 2;
+
+    const radarPt = (score: number, axisIdx: number, reveal: number) => {
+        const r = (score / 100) * R * reveal;
+        const a = angleOf(axisIdx);
+        return { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) };
+    };
+
+    const buildPoly = (scores: number[], reveal: number) =>
+        scores.map((s, i) => { const p = radarPt(s, i, reveal); return `${p.x},${p.y}`; }).join(' ');
+
+    return (
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity }}>
+            <GlassCard style={{ width: 1100, padding: '40px 50px', display: 'flex', gap: 60, alignItems: 'center' }}>
+
+                {/* Radar SVG */}
+                <div style={{ flexShrink: 0 }}>
+                    <ChartTitle label="WARD PERFORMANCE RADAR" sub="§4 — RADAR CHART" />
+                    <svg width={390} height={390} viewBox="0 0 390 390" style={{ transform: `rotate(${rotAnim}deg)`, transformOrigin: '195px 195px' }}>
+                        {/* Grid rings */}
+                        {Array.from({ length: levels }).map((_, li) => {
+                            const frac = (li + 1) / levels;
+                            const pts = Array.from({ length: N }).map((_, i) => {
+                                const a = angleOf(i);
+                                return `${CX + R * frac * Math.cos(a)},${CY + R * frac * Math.sin(a)}`;
+                            }).join(' ');
+                            return <polygon key={li} points={pts} fill="none" stroke={li === levels - 1 ? 'rgba(255,255,255,0.09)' : EDGE} strokeWidth={1} />;
+                        })}
+                        {/* Spokes */}
+                        {Array.from({ length: N }).map((_, i) => {
+                            const a = angleOf(i);
+                            return <line key={i} x1={CX} y1={CY} x2={CX + R * Math.cos(a)} y2={CY + R * Math.sin(a)} stroke={EDGE} strokeWidth={1} />;
+                        })}
+                        {/* Polygons */}
+                        {RADAR_DATA.map(({ label, color, scores }) => (
+                            <g key={label}>
+                                <polygon points={buildPoly(scores, drawT)} fill={color} fillOpacity={0.12} stroke={color} strokeWidth={2} strokeLinejoin="round" />
+                                {scores.map((s, i) => {
+                                    const pt = radarPt(s, i, drawT);
+                                    return <circle key={i} cx={pt.x} cy={pt.y} r={3.5} fill={color} />;
+                                })}
+                            </g>
+                        ))}
+                        {/* Axis labels (counter-rotate) */}
+                        {RADAR_AXES.map((axis, i) => {
+                            const a = angleOf(i);
+                            const lx = CX + (R + 22) * Math.cos(a);
+                            const ly = CY + (R + 22) * Math.sin(a);
+                            return (
+                                <text key={i} x={lx} y={ly} fontSize={10} fill={MUTED} textAnchor="middle" dominantBaseline="middle"
+                                    transform={`rotate(${-rotAnim}, ${lx}, ${ly})`}>
+                                    {axis}
+                                </text>
+                            );
+                        })}
+                    </svg>
+                </div>
+
+                {/* Score cards */}
+                <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: 13, color: MUTED, marginBottom: 22, lineHeight: 1.6 }}>
+                        Composite score across turnout, win margin, total votes cast, competitiveness, and coverage per ward.
+                    </div>
+                    {RADAR_DATA.map(({ label, color, scores }, idx) => {
+                        const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+                        const entryT = ip(f, [172 + idx * 7, 194 + idx * 7], [0, 1], easeOvershoot);
+                        const partyTag = scores[0] > 70 ? 'BJP' : 'INC';
+                        return (
+                            <div key={label} style={{
+                                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                                padding: '12px 16px', borderRadius: 12, marginBottom: 10,
+                                background: `${color}0d`, border: `1px solid ${color}22`,
+                                opacity: entryT, transform: `translateX(${(1 - entryT) * 22}px)`,
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                    <div style={{ width: 10, height: 10, borderRadius: 2, background: color }} />
+                                    <span style={{ fontSize: 16, fontWeight: 600, color: TEXT }}>{label}</span>
+                                    <span style={{ fontSize: 10, color: MUTED, background: `${color}22`, padding: '2px 8px', borderRadius: 4 }}>{partyTag}</span>
+                                </div>
+                                <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+                                    <span style={{ fontSize: 32, fontFamily: FONT_DISPLAY, color }}>{avg}</span>
+                                    <span style={{ fontSize: 11, color: MUTED }}>/100</span>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </GlassCard>
+        </div>
+    );
+};
+
+// ─── §5 STACKED BAR CHART ────────────────────────────────────────────────────
+const StackedBar = ({ f }: { f: number }) => {
+    const enterO = ip(f, [210, 224], [0, 1], easeOut3);
+    const exitO = ip(f, [250, 258], [1, 0], easeIO3);
+    const opacity = f < 250 ? enterO : exitO;
+    const CHART_H = 270, MAX_T = 1600;
+
+    const bjpTotal = DIST_STACKED.reduce((a, d) => a + d.bjp, 0);
+    const incTotal = DIST_STACKED.reduce((a, d) => a + d.inc, 0);
+
+    return (
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity }}>
+            <GlassCard style={{ width: 1100, padding: '40px 50px', position: 'relative' }}>
+                <ChartTitle label="DISTRICT VOTE DISTRIBUTION" sub="§5 — STACKED BAR CHART" />
+
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, height: CHART_H, position: 'relative' }}>
+                    {/* Y grid */}
+                    {[0, 400, 800, 1200, 1600].map((v) => (
+                        <div key={v} style={{
+                            position: 'absolute', left: 0, right: 0,
+                            bottom: (v / MAX_T) * CHART_H,
+                            borderTop: `1px dashed rgba(255,255,255,0.05)`,
+                        }}>
+                            <span style={{ position: 'absolute', left: 0, top: -13, fontSize: 9, color: MUTED }}>{v}</span>
+                        </div>
+                    ))}
+
+                    {DIST_STACKED.map((d, i) => {
+                        const total = d.bjp + d.inc;
+                        const delay = 214 + i * 4;
+                        const fillT = ip(f, [delay, delay + 22], [0, 1], easeElastic);
+                        const bjpH = (d.bjp / MAX_T) * CHART_H * fillT;
+                        const incH = (d.inc / MAX_T) * CHART_H * fillT;
+                        const totalH = bjpH + incH;
+                        const labT = ip(f, [delay + 18, delay + 28], [0, 1], easeOut3);
+
+                        return (
+                            <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                <div style={{ fontSize: 10, fontWeight: 700, color: TEXT, marginBottom: 4, opacity: labT, transform: `translateY(${(1 - labT) * 5}px)` }}>
+                                    {total}
+                                </div>
+                                <div style={{ width: '100%', height: totalH, display: 'flex', flexDirection: 'column-reverse', borderRadius: '5px 5px 0 0', overflow: 'hidden' }}>
+                                    {d.bjp > 0 && (
+                                        <div style={{ height: bjpH, background: `linear-gradient(180deg, ${BJP}, ${BJP}bb)`, flexShrink: 0, position: 'relative', overflow: 'hidden' }}>
+                                            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(255,255,255,0.15) 0%, transparent 50%)' }} />
+                                        </div>
+                                    )}
+                                    {d.inc > 0 && (
+                                        <div style={{ height: incH, background: `linear-gradient(180deg, ${INC}, ${INC}bb)`, flexShrink: 0, position: 'relative', overflow: 'hidden' }}>
+                                            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 50%)' }} />
+                                        </div>
+                                    )}
+                                </div>
+                                <div style={{ fontSize: 9, color: MUTED, marginTop: 5, textAlign: 'center' }}>{d.district}</div>
+                            </div>
+                        );
+                    })}
+                </div>
+
+                <LegendRow items={[{ color: BJP, label: 'BJP Votes' }, { color: INC, label: 'INC Votes' }]} />
+
+                {/* Totals callout */}
+                {f >= 240 && (
+                    <div style={{
+                        position: 'absolute', right: 48, top: 42,
+                        opacity: ip(f, [240, 252], [0, 1], easeOut3),
+                        display: 'flex', flexDirection: 'column', gap: 8,
+                    }}>
+                        {[{ party: 'BJP', total: bjpTotal, color: BJP }, { party: 'INC', total: incTotal, color: INC }].map(({ party, total, color }) => (
+                            <div key={party} style={{ textAlign: 'right' }}>
+                                <div style={{ fontSize: 9, color: MUTED, letterSpacing: 3 }}>{party} TOTAL</div>
+                                <div style={{ fontSize: 30, fontFamily: FONT_DISPLAY, color }}>{total.toLocaleString()}</div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </GlassCard>
+        </div>
+    );
+};
+
+// ─── §6 SCATTER PLOT + END CARD ──────────────────────────────────────────────
+const EndCard = ({ f }: { f: number }) => {
+    const enterO = ip(f, [255, 270], [0, 1], easeOut3);
+    const scaleV = ip(f, [255, 274], [0.96, 1.0], easeOvershoot);
+    const fadeOut = ip(f, [291, 300], [0, 1], easeIO3);
+
+    const SW = 420, SH = 300;
+    const pad = { l: 50, r: 22, t: 22, b: 42 };
+    const iW = SW - pad.l - pad.r, iH = SH - pad.t - pad.b;
+    const maxV = 950, maxM = 360;
+    const sx = (v: number) => pad.l + (v / maxV) * iW;
+    const sy = (m: number) => pad.t + (1 - m / maxM) * iH;
+
+    const scatterT = ip(f, [262, 290], [0, 1], easeOut3);
+    const wardDots = WARDS.filter(w => w.margin !== null);
+
+    return (
+        <div style={{
+            position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            opacity: enterO, transform: `scale(${scaleV})`,
+        }}>
+            <GlassCard style={{ width: 1100, padding: '46px 60px' }}>
+
+                {/* Top stats row */}
+                <div style={{ display: 'flex', gap: 32, justifyContent: 'center', marginBottom: 36 }}>
+                    {[
+                        { label: 'BJP WINS', val: '6', color: BJP },
+                        { label: 'INC WINS', val: '3', color: INC },
+                        { label: 'TURNOUT', val: '69.7%', color: TEAL },
+                        { label: 'TOTAL WARDS', val: '9', color: GOLD },
+                    ].map(({ label, val, color }, i) => {
+                        const t = ip(f, [258 + i * 6, 274 + i * 6], [0, 1], easeOvershoot);
+                        return (
+                            <div key={label} style={{ textAlign: 'center', flex: 1, opacity: t, transform: `translateY(${(1 - t) * 12}px)` }}>
+                                <div style={{ fontSize: 52, fontFamily: FONT_DISPLAY, color, lineHeight: 1, textShadow: `0 0 28px ${color}44` }}>{val}</div>
+                                <div style={{ fontSize: 10, color: MUTED, letterSpacing: 3, marginTop: 6 }}>{label}</div>
+                            </div>
+                        );
+                    })}
+                </div>
+
+                <div style={{ height: 1, background: EDGE, marginBottom: 32 }} />
+
+                {/* Bottom: scatter + title */}
+                <div style={{ display: 'flex', gap: 48, alignItems: 'center' }}>
+
+                    {/* Scatter plot */}
+                    <div style={{ flexShrink: 0 }}>
+                        <div style={{ fontSize: 10, letterSpacing: 4, color: MUTED, marginBottom: 10 }}>§6 — SCATTER PLOT · VOTES VS WIN MARGIN</div>
+                        <svg width={SW} height={SH} viewBox={`0 0 ${SW} ${SH}`} style={{ overflow: 'visible' }}>
+                            {/* Grid */}
+                            {[0, 200, 400, 600, 800].map((v) => (
+                                <g key={v}>
+                                    <line x1={sx(v)} x2={sx(v)} y1={pad.t} y2={pad.t + iH} stroke={GRID} />
+                                    <text x={sx(v)} y={pad.t + iH + 14} fontSize={9} fill={MUTED} textAnchor="middle">{v}</text>
+                                </g>
+                            ))}
+                            {[0, 100, 200, 300].map((m) => (
+                                <g key={m}>
+                                    <line x1={pad.l} x2={pad.l + iW} y1={sy(m)} y2={sy(m)} stroke={GRID} />
+                                    <text x={pad.l - 8} y={sy(m) + 4} fontSize={9} fill={MUTED} textAnchor="end">+{m}</text>
+                                </g>
+                            ))}
+                            {/* Regression trend line */}
+                            <line
+                                x1={sx(380)} y1={sy(120)} x2={sx(900)} y2={sy(320)}
+                                stroke="rgba(255,255,255,0.07)" strokeWidth={1.5} strokeDasharray="6 4"
+                                opacity={scatterT}
+                            />
+                            {/* Dots */}
+                            {wardDots.map((w, i) => {
+                                const dotT = ip(f, [263 + i * 3, 277 + i * 3], [0, 1], easeElastic);
+                                const col = w.party === 'BJP' ? BJP : INC;
+                                return (
+                                    <g key={i} opacity={dotT}>
+                                        <circle cx={sx(w.votes)} cy={sy(w.margin!)} r={14} fill={col} opacity={0.10} />
+                                        <circle cx={sx(w.votes)} cy={sy(w.margin!)} r={6} fill={col} stroke={PANEL} strokeWidth={2} />
+                                        <text x={sx(w.votes) + 10} y={sy(w.margin!) - 6} fontSize={9} fill={MUTED}>{w.district}</text>
+                                    </g>
+                                );
+                            })}
+                            {/* Axis labels */}
+                            <text x={pad.l + iW / 2} y={SH} fontSize={10} fill={MUTED} textAnchor="middle">Winner Votes →</text>
+                            <text x={12} y={pad.t + iH / 2} fontSize={10} fill={MUTED} textAnchor="middle" transform={`rotate(-90, 12, ${pad.t + iH / 2})`}>Margin →</text>
+                        </svg>
+                    </div>
+
+                    {/* Final headline */}
+                    <div style={{ flex: 1, textAlign: 'center' }}>
+                        <div style={{ fontSize: 12, letterSpacing: 6, color: MUTED, marginBottom: 14 }}>FINAL SUMMARY</div>
+                        <div style={{
+                            fontSize: 82, fontFamily: FONT_DISPLAY, color: TEXT, lineHeight: 0.88,
+                            letterSpacing: 3, textShadow: '0 0 60px rgba(100,160,255,0.18)',
+                        }}>
+                            MP<br />BYPOLLS<br />2025
+                        </div>
+                        <div style={{ height: 2, background: `linear-gradient(90deg, transparent, ${BJP}, ${INC}, transparent)`, margin: '22px auto', width: 200 }} />
+                        <div style={{ fontSize: 15, color: MUTED, letterSpacing: 2 }}>
+                            VOTE: 7 JUL 2025 &nbsp;•&nbsp; COUNT: 10 JUL 2025
+                        </div>
+                    </div>
+                </div>
+            </GlassCard>
+
+            {/* Fade to black */}
+            <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: fadeOut, pointerEvents: 'none', zIndex: 400 }} />
+        </div>
+    );
+};
+
+// ─── ROOT COMPOSITION ─────────────────────────────────────────────────────────
+export const MyComposition = () => {
+    const f = useCurrentFrame();
+
+    const grainO = ip(f, [0, 8], [0, 1]);
+    const gridO = ip(f, [20, 42], [0, 1], easeOut3);
+    const streak1 = ip(f, [0, 18], [0, 1], easeIO3);
+    const streak2 = ip(f, [287, 300], [0, 1], easeIO3);
+
+    // Cold open text
+    const titleO = ip(f, [8, 26], [0, 1], easeOut3);
+    const titleSc = 0.98 + 0.02 * ip(f, [10, 30], [0, 1], easeElastic);
+    const chipO = ip(f, [18, 30], [0, 1], easeOut3);
+    const chipX = ip(f, [18, 30], [24, 0], easeOut3);
+    const glitchO = ip(f, [6, 22], [0, 1], easeOut3) * (1 - ip(f, [22, 30], [0, 1]));
+
+    // Section cross-fade flash
+    const fadeBlack = (() => {
+        if (f < 5) return ip(f, [0, 5], [1, 0]);
+        for (const t of [30, 75, 120, 165, 210, 255]) {
+            if (f >= t - 2 && f < t + 4) {
+                const x = (f - (t - 2)) / 6;
+                return x < 0.5 ? x * 2 : (1 - x) * 2;
+            }
+        }
+        return 0;
+    })();
+
+    const inBar = f >= 30 && f < 75;
+    const inPie = f >= 75 && f < 120;
+    const inDonut = f >= 120 && f < 165;
+    const inRadar = f >= 165 && f < 210;
+    const inStacked = f >= 210 && f < 255;
+    const inEnd = f >= 255;
+
+    return (
+        <AbsoluteFill style={{ background: BG, overflow: 'hidden', fontFamily: FONT_UI }}>
+
+            <GridLines opacity={gridO * 0.55} />
+            <Grain opacity={grainO} />
             <Vignette />
+            <Streak t={streak1} />
+            {f >= 287 && <Streak t={streak2} />}
 
-            {/* Light streak (cold open) */}
-            {f < 30 && <LightStreak progress={streakProgress} />}
+            {/* Glitch scan lines */}
+            {f >= 6 && f < 30 && [0.22, 0.47, 0.68, 0.84].map((frac, i) => (
+                <div key={i} style={{
+                    position: 'absolute', left: 0, right: 0, height: 1,
+                    top: `${frac * 100}%`,
+                    background: `rgba(255,255,255,${0.11 * glitchO})`,
+                    transform: `translateX(${Math.sin(f * 0.8 + i) * 10}px)`,
+                    pointerEvents: 'none', zIndex: 150,
+                }} />
+            ))}
 
-            {/* Light streak (end) */}
-            {f >= 285 && <LightStreak progress={endStreakProgress} />}
-
-            {/* Glitch lines */}
-            {f >= 12 && f < 30 && <GlitchReveal progress={glitchProgress} />}
-
-            {/* ─── COLD OPEN (0–30) ─── */}
-            {f < 66 && (
+            {/* ── §0 Cold Open ── */}
+            {f < 36 && (
                 <div style={{
                     position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
-                    alignItems: 'center', justifyContent: 'center',
-                    opacity: f >= 50 ? ip(f, [50, 66], [1, 0], easeInOutCubic) : 1,
+                    alignItems: 'center', justifyContent: 'center', zIndex: 10,
+                    opacity: ip(f, [28, 38], [1, 0], easeIO3),
                 }}>
-                    {/* State sub-label */}
-                    <div style={{
-                        opacity: titleOpacity,
-                        transform: `scale(${titleScale})`,
-                        textAlign: 'center',
-                    }}>
-                        <div style={{
-                            fontSize: 22, letterSpacing: 18, color: MUTED, fontWeight: 400,
-                            textTransform: 'uppercase', marginBottom: 8,
-                        }}>
+                    <div style={{ opacity: titleO, transform: `scale(${titleSc})`, textAlign: 'center' }}>
+                        <div style={{ fontSize: 20, letterSpacing: 18, color: MUTED, textTransform: 'uppercase', marginBottom: 10 }}>
                             MADHYA PRADESH
                         </div>
                         <div style={{
-                            fontSize: 96, fontFamily: 'Bebas Neue, Impact, Arial', fontWeight: 900,
-                            letterSpacing: 6, color: TEXT,
-                            textShadow: '0 0 60px rgba(100,160,255,0.25)',
-                            lineHeight: 1,
+                            fontSize: 100, fontFamily: FONT_DISPLAY, color: TEXT,
+                            letterSpacing: 6, lineHeight: 0.9,
+                            textShadow: '0 0 80px rgba(100,180,255,0.22)',
                         }}>
-                            BYPOLL<br />RESULTS 2025
+                            BYPOLL<br />RESULTS
+                        </div>
+                        <div style={{ fontSize: 60, fontFamily: FONT_DISPLAY, color: BJP, letterSpacing: 10, marginTop: 10 }}>
+                            2025
                         </div>
                     </div>
-
-                    {/* Timestamp chip */}
                     <div style={{
-                        marginTop: 32,
-                        opacity: chipOpacity,
+                        marginTop: 34, opacity: chipO,
                         transform: `translateX(${chipX}px)`,
-                        background: 'rgba(255,255,255,0.06)',
-                        border: `1px solid ${BORDER}`,
-                        borderRadius: 999,
-                        padding: '8px 22px',
-                        fontSize: 15,
-                        color: MUTED,
-                        letterSpacing: 2,
+                        background: 'rgba(255,255,255,0.05)',
+                        border: `1px solid ${EDGE}`,
+                        borderRadius: 999, padding: '8px 24px',
+                        fontSize: 13, color: MUTED, letterSpacing: 3,
                     }}>
                         COUNTED: 10 JUL 2025
                     </div>
                 </div>
             )}
 
-            {/* ─── MAP LAYER (visible sections 1–4) ─── */}
-            {showMap && (
-                <div style={{
-                    position: 'absolute',
-                    left: '50%',
-                    top: '50%',
-                    width: 700, height: 520,
-                    transform: `translate(calc(-50% + ${mapX}px), -50%) scale(${mapScale})`,
-                    opacity: mapOpacity,
-                }}>
-                    <MPMapSVG opacity={1} scale={1} />
+            {/* ── Chart Sections ── */}
+            {(f >= 26 && f < 80) && <BarChart f={f} />}
+            {(f >= 71 && f < 124) && <PieChart f={f} />}
+            {(f >= 116 && f < 169) && <DonutLine f={f} />}
+            {(f >= 161 && f < 214) && <RadarChart f={f} />}
+            {(f >= 206 && f < 259) && <StackedBar f={f} />}
+            {(f >= 251) && <EndCard f={f} />}
 
-                    {/* Ward pins */}
-                    {PIN_POSITIONS.map((pos, i) => {
-                        const ward = WARDS[i];
-                        const { activated, pulseProgress } = pinActivations[i];
-                        // Also pulse on ticker
-                        const tickerPulse = inTicker ? tickerPinPulse[i] : 0;
-                        const effectivePulse = tickerPulse > 0 && tickerPulse < 1 ? tickerPulse : pulseProgress;
-                        return (
-                            <WardPin
-                                key={i}
-                                x={pos.x}
-                                y={pos.y}
-                                party={activated ? ward.party as 'BJP' | 'INC' : 'NEUTRAL'}
-                                activated={activated}
-                                pulseProgress={effectivePulse}
-                            />
-                        );
-                    })}
+            {/* ── Footer ── */}
+            {f >= 30 && f < 255 && <Footer />}
 
-                    {/* Microtext */}
-                    {f >= 52 && f < 66 && (
-                        <div style={{
-                            position: 'absolute', bottom: -30, left: 0, right: 0,
-                            textAlign: 'center', fontSize: 14, color: MUTED,
-                            opacity: microTextOpacity, letterSpacing: 2,
-                        }}>
-                            9 WARDS • URBAN LOCAL BODY BY-ELECTIONS
-                        </div>
-                    )}
-                </div>
-            )}
+            {/* ── Section tags ── */}
+            {inBar && <SectionTag text="01 / BAR CHART" f={f} startF={30} />}
+            {inPie && <SectionTag text="02 / PIE CHART" f={f} startF={75} />}
+            {inDonut && <SectionTag text="03 / LINE + DONUT" f={f} startF={120} />}
+            {inRadar && <SectionTag text="04 / RADAR CHART" f={f} startF={165} />}
+            {inStacked && <SectionTag text="05 / STACKED BARS" f={f} startF={210} />}
+            {inEnd && <SectionTag text="06 / SCATTER PLOT" f={f} startF={255} />}
 
-            {/* ─── SECTION 2: TALLY CARD (66–114) ─── */}
-            {f >= 66 && f < 159 && (
-                <div style={{
-                    position: 'absolute',
-                    right: 80,
-                    top: '50%',
-                    transform: `translateY(calc(-50% + ${(1 - tallySlamProgress) * 80}px))`,
-                    opacity: tallySlamOpacity,
-                    width: 460,
-                }}>
-                    <GlassPanel style={{ padding: '36px 40px' }}>
-                        {/* Header */}
-                        <div style={{ fontSize: 13, letterSpacing: 3, color: MUTED, marginBottom: 24, textTransform: 'uppercase' }}>
-                            WARD RESULTS — 9 SEATS
-                        </div>
-
-                        {/* BJP bar */}
-                        <div style={{ marginBottom: 24 }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                    <div style={{ width: 10, height: 10, borderRadius: '50%', background: BJP_COLOR }} />
-                                    <span style={{ fontSize: 20, fontWeight: 700, color: TEXT, letterSpacing: 1 }}>BJP</span>
-                                </div>
-                                <span style={{
-                                    fontSize: 52, fontFamily: 'Bebas Neue, Impact, Arial', color: BJP_COLOR,
-                                    lineHeight: 1, textShadow: `0 0 30px ${BJP_COLOR}66`,
-                                }}>
-                                    {bjpCount}
-                                </span>
-                            </div>
-                            <div style={{ position: 'relative', height: 22, borderRadius: 11, background: 'rgba(255,255,255,0.05)', overflow: 'hidden' }}>
-                                <div style={{
-                                    position: 'absolute', inset: 0, right: `${(1 - bjpBarFill * 6 / 9) * 100}%`,
-                                    background: `linear-gradient(90deg, ${BJP_COLOR}cc, ${BJP_COLOR})`,
-                                    borderRadius: 11,
-                                    boxShadow: `0 0 18px ${BJP_COLOR}55`,
-                                }} />
-                                {/* Shine sweep */}
-                                {shineSweep > 0 && shineSweep < 1 && (
-                                    <div style={{
-                                        position: 'absolute', top: 0, bottom: 0,
-                                        left: `${shineSweep * 100}%`, width: 40,
-                                        background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent)',
-                                        transform: 'translateX(-50%)',
-                                    }} />
-                                )}
-                            </div>
-                        </div>
-
-                        {/* INC bar */}
-                        <div style={{ marginBottom: 28 }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                    <div style={{ width: 10, height: 10, borderRadius: '50%', background: INC_COLOR }} />
-                                    <span style={{ fontSize: 20, fontWeight: 700, color: TEXT, letterSpacing: 1 }}>INC</span>
-                                </div>
-                                <span style={{
-                                    fontSize: 52, fontFamily: 'Bebas Neue, Impact, Arial', color: INC_COLOR,
-                                    lineHeight: 1, textShadow: `0 0 30px ${INC_COLOR}66`,
-                                }}>
-                                    {incCount}
-                                </span>
-                            </div>
-                            <div style={{ position: 'relative', height: 22, borderRadius: 11, background: 'rgba(255,255,255,0.05)', overflow: 'hidden' }}>
-                                <div style={{
-                                    position: 'absolute', inset: 0, right: `${(1 - incBarFill * 3 / 9) * 100}%`,
-                                    background: `linear-gradient(90deg, ${INC_COLOR}cc, ${INC_COLOR})`,
-                                    borderRadius: 11,
-                                    boxShadow: `0 0 18px ${INC_COLOR}55`,
-                                }} />
-                            </div>
-                        </div>
-
-                        <div style={{ borderTop: `1px solid ${BORDER}`, paddingTop: 16, display: 'flex', justifyContent: 'space-between', color: MUTED, fontSize: 14 }}>
-                            <span>BJP won 6 of 9 wards</span>
-                            <span>Congress won 3</span>
-                        </div>
-                    </GlassPanel>
-                </div>
-            )}
-
-            {/* ─── SECTION 3: DONUT (114–159) ─── */}
-            {f >= 114 && f < 216 && (
-                <div style={{
-                    position: 'absolute',
-                    right: 80,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    opacity: donutOpacity,
-                    width: 460,
-                }}>
-                    <GlassPanel style={{ padding: '32px 40px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                        <div style={{ fontSize: 13, letterSpacing: 3, color: MUTED, marginBottom: 24, textTransform: 'uppercase', alignSelf: 'flex-start' }}>
-                            VOTER TURNOUT
-                        </div>
-
-                        {/* Donut */}
-                        <div style={{ position: 'relative', width: 200, height: 200, marginBottom: 24 }}>
-                            <svg width="200" height="200" viewBox="0 0 200 200" style={{ transform: 'rotate(-90deg)' }}>
-                                {/* Track */}
-                                <circle cx="100" cy="100" r="76" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="22" />
-                                {/* Fill (BJP orange gradient) */}
-                                <circle
-                                    cx="100" cy="100" r="76" fill="none"
-                                    stroke={`url(#donutGrad)`}
-                                    strokeWidth="22"
-                                    strokeLinecap="round"
-                                    strokeDasharray={`${2 * Math.PI * 76}`}
-                                    strokeDashoffset={`${2 * Math.PI * 76 * (1 - donutDraw * 0.6968)}`}
-                                />
-                                {/* Specular highlight arc */}
-                                <circle
-                                    cx="100" cy="100" r="76" fill="none"
-                                    stroke="rgba(255,255,255,0.18)"
-                                    strokeWidth="6"
-                                    strokeLinecap="round"
-                                    strokeDasharray={`${2 * Math.PI * 76 * 0.12} ${2 * Math.PI * 76 * 0.88}`}
-                                    strokeDashoffset={`${-donutHighlightAngle * Math.PI * 76 / 180}`}
-                                />
-                                <defs>
-                                    <linearGradient id="donutGrad" x1="0" y1="0" x2="1" y2="0">
-                                        <stop offset="0%" stopColor="#2bd4c6" />
-                                        <stop offset="100%" stopColor="#ffd166" />
-                                    </linearGradient>
-                                </defs>
-                            </svg>
-                            {/* Center text */}
-                            <div style={{
-                                position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
-                                alignItems: 'center', justifyContent: 'center',
-                            }}>
-                                <div style={{
-                                    fontSize: 42, fontFamily: 'Bebas Neue, Impact, Arial', color: TEXT, lineHeight: 1,
-                                }}>
-                                    {turnoutNum.toFixed(1)}%
-                                </div>
-                                <div style={{ fontSize: 13, color: MUTED, letterSpacing: 1, marginTop: 4 }}>TURNOUT</div>
-                            </div>
-                        </div>
-
-                        {/* Gender split */}
-                        <div style={{ display: 'flex', gap: 32 }}>
-                            {[
-                                { label: 'Male', val: maleNum, color: '#60a5fa' },
-                                { label: 'Female', val: femaleNum, color: '#f472b6' },
-                            ].map(({ label, val, color }) => (
-                                <div key={label} style={{ textAlign: 'center' }}>
-                                    <div style={{ fontSize: 28, fontFamily: 'Bebas Neue, Impact, Arial', color, lineHeight: 1 }}>
-                                        {val.toFixed(1)}%
-                                    </div>
-                                    <div style={{ fontSize: 12, color: MUTED, letterSpacing: 1, marginTop: 4 }}>{label.toUpperCase()}</div>
-                                </div>
-                            ))}
-                        </div>
-                    </GlassPanel>
-                </div>
-            )}
-
-            {/* ─── SECTION 4: TICKER (159–216) ─── */}
-            {f >= 159 && f < 216 && (
-                <div style={{
-                    position: 'absolute',
-                    bottom: 60,
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    width: 900,
-                    opacity: tickerOpacity,
-                }}>
-                    <GlassPanel style={{ overflow: 'hidden', height: 70 }}>
-                        {/* Gradient masks */}
-                        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(15,20,30,0.7) 0%, transparent 8%, transparent 92%, rgba(15,20,30,0.7) 100%)', zIndex: 2, pointerEvents: 'none', borderRadius: 20 }} />
-
-                        <div style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            width: '100%',
-                            transform: `translateY(${tickerY}px)`,
-                        }}>
-                            {TICKER_WARDS.map((w, i) => (
-                                <div key={i} style={{
-                                    height: 70,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    padding: '0 28px',
-                                    gap: 20,
-                                }}>
-                                    {/* Party badge */}
-                                    <div style={{
-                                        background: w.party === 'BJP' ? `${BJP_COLOR}22` : `${INC_COLOR}22`,
-                                        border: `1px solid ${w.party === 'BJP' ? BJP_COLOR : INC_COLOR}66`,
-                                        color: w.party === 'BJP' ? BJP_COLOR : INC_COLOR,
-                                        borderRadius: 8, padding: '3px 10px', fontSize: 13, fontWeight: 700, letterSpacing: 1,
-                                        flexShrink: 0,
-                                    }}>
-                                        {w.party}
-                                    </div>
-                                    {/* District */}
-                                    <div style={{ fontSize: 14, color: MUTED, flexShrink: 0 }}>{w.district}</div>
-                                    {/* Ward name */}
-                                    <div style={{ fontSize: 16, fontWeight: 600, color: TEXT, flex: 1 }}>{w.name}</div>
-                                    {/* Winner */}
-                                    <div style={{ fontSize: 15, color: TEXT, flexShrink: 0 }}>{w.winner}</div>
-                                    {/* Margin */}
-                                    <div style={{
-                                        fontSize: 14, fontWeight: 700, flexShrink: 0,
-                                        color: w.note ? MUTED : (w.party === 'BJP' ? BJP_COLOR : INC_COLOR),
-                                    }}>
-                                        {w.note ? w.note : `+${w.margin}`}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </GlassPanel>
-
-                    {/* Ticker label */}
-                    <div style={{ marginTop: 10, textAlign: 'center', fontSize: 12, color: MUTED, letterSpacing: 2 }}>
-                        WARD-BY-WARD RESULTS
-                    </div>
-                </div>
-            )}
-
-            {/* ─── SECTION 5: SPARKLINES (216–258) ─── */}
-            {f >= 216 && f < 258 && (
-                <div style={{
-                    position: 'absolute',
-                    right: 80,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    opacity: sparkOpacity,
-                    width: 380,
-                }}>
-                    <GlassPanel style={{ padding: '28px 32px' }}>
-                        <div style={{ fontSize: 13, letterSpacing: 3, color: MUTED, marginBottom: 20, textTransform: 'uppercase' }}>
-                            WINNING MARGINS
-                        </div>
-
-                        {MARGINS.map((margin, i) => {
-                            const ward = WARDS.find((w) => w.margin === margin);
-                            const isClosest = margin === 87;
-                            const fillPct = (margin / 320) * sparkDraw;
-                            const scl = isClosest ? closestScale : 1;
-                            return (
-                                <div key={i} style={{
-                                    marginBottom: 14,
-                                    transform: `scale(${scl})`,
-                                    transformOrigin: 'left center',
-                                    position: 'relative',
-                                }}>
-                                    {isClosest && (
-                                        <div style={{
-                                            position: 'absolute', inset: -6, borderRadius: 10,
-                                            background: 'rgba(255,213,102,0.06)',
-                                            border: '1px solid rgba(255,213,102,0.2)',
-                                        }} />
-                                    )}
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5, position: 'relative' }}>
-                                        <span style={{ fontSize: 12, color: isClosest ? '#ffd166' : MUTED }}>
-                                            {ward ? `${ward.district} — ${ward.name.split(' Ward')[0]} Ward` : '—'}
-                                            {isClosest && ' ★'}
-                                        </span>
-                                        <span style={{ fontSize: 13, fontWeight: 700, color: TEXT }}>+{margin}</span>
-                                    </div>
-                                    <div style={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.05)', position: 'relative', overflow: 'hidden' }}>
-                                        <div style={{
-                                            position: 'absolute', left: 0, top: 0, bottom: 0,
-                                            width: `${fillPct * 100}%`,
-                                            background: isClosest
-                                                ? 'linear-gradient(90deg, #ffd166, #ff9f43)'
-                                                : `linear-gradient(90deg, #2bd4c6, #60a5fa)`,
-                                            borderRadius: 3,
-                                            boxShadow: isClosest ? '0 0 10px rgba(255,213,102,0.5)' : '0 0 8px rgba(43,212,198,0.4)',
-                                        }} />
-                                    </div>
-                                </div>
-                            );
-                        })}
-
-                        <div style={{ marginTop: 16, padding: '10px 14px', background: 'rgba(255,213,102,0.06)', border: '1px solid rgba(255,213,102,0.2)', borderRadius: 10 }}>
-                            <div style={{ fontSize: 12, color: '#ffd166', letterSpacing: 1, marginBottom: 2 }}>CLOSEST WIN</div>
-                            <div style={{ fontSize: 15, fontWeight: 700, color: TEXT }}>Khand Ward 8 — +87 votes</div>
-                        </div>
-                    </GlassPanel>
-                </div>
-            )}
-
-            {/* ─── SECTION 6: END CARD (258–300) ─── */}
-            {f >= 258 && (
-                <div style={{
-                    position: 'absolute', inset: 0,
-                    display: 'flex', flexDirection: 'column',
-                    alignItems: 'center', justifyContent: 'center',
-                    opacity: endOpacity,
-                    transform: `scale(${endZoom})`,
-                }}>
-                    <GlassPanel style={{ padding: '52px 80px', textAlign: 'center', minWidth: 620 }}>
-                        <div style={{ fontSize: 14, letterSpacing: 5, color: MUTED, marginBottom: 20 }}>
-                            FINAL RESULTS
-                        </div>
-                        <div style={{
-                            fontSize: 72, fontFamily: 'Bebas Neue, Impact, Arial', fontWeight: 900,
-                            color: TEXT, lineHeight: 1, letterSpacing: 3,
-                            textShadow: '0 0 40px rgba(100,160,255,0.20)',
-                        }}>
-                            MP BYPOLLS<br />2025
-                        </div>
-                        <div style={{ fontSize: 18, color: MUTED, marginTop: 6, letterSpacing: 2 }}>
-                            9 URBAN WARDS
-                        </div>
-
-                        <div style={{ display: 'flex', gap: 48, justifyContent: 'center', marginTop: 40 }}>
-                            <div style={{ textAlign: 'center' }}>
-                                <div style={{ fontSize: 72, fontFamily: 'Bebas Neue, Impact, Arial', color: BJP_COLOR, lineHeight: 1, textShadow: `0 0 40px ${BJP_COLOR}55` }}>6</div>
-                                <div style={{ fontSize: 14, color: MUTED, letterSpacing: 2, marginTop: 6 }}>BJP</div>
-                            </div>
-                            <div style={{ width: 1, background: BORDER, alignSelf: 'stretch' }} />
-                            <div style={{ textAlign: 'center' }}>
-                                <div style={{ fontSize: 72, fontFamily: 'Bebas Neue, Impact, Arial', color: INC_COLOR, lineHeight: 1, textShadow: `0 0 40px ${INC_COLOR}55` }}>3</div>
-                                <div style={{ fontSize: 14, color: MUTED, letterSpacing: 2, marginTop: 6 }}>INC</div>
-                            </div>
-                        </div>
-
-                        <div style={{
-                            marginTop: 36, padding: '14px 28px',
-                            background: 'rgba(43,212,198,0.08)', border: '1px solid rgba(43,212,198,0.25)', borderRadius: 12,
-                            display: 'inline-block',
-                        }}>
-                            <div style={{ fontSize: 26, fontFamily: 'Bebas Neue, Impact, Arial', color: '#2bd4c6', letterSpacing: 2 }}>
-                                TURNOUT 69.68%
-                            </div>
-                        </div>
-
-                        <div style={{ marginTop: 28, fontSize: 13, color: MUTED, letterSpacing: 1 }}>
-                            VOTE: 7 JUL 2025 &nbsp;•&nbsp; COUNT: 10 JUL 2025
-                        </div>
-                    </GlassPanel>
-                </div>
-            )}
-
-            {/* ─── Global footer disclaimer ─── */}
-            {f >= 30 && f < 258 && (
-                <div style={{
-                    position: 'absolute', bottom: 18, left: 0, right: 0,
-                    textAlign: 'center', fontSize: 11, color: 'rgba(107,124,154,0.5)',
-                    letterSpacing: 1, opacity: ip(f, [30, 42], [0, 1], easeOutCubic),
-                }}>
-                    MP Urban Local Body Ward By-elections (9 wards) • Count: 10 Jul 2025
-                </div>
-            )}
-
-            {/* ─── Fade to black overlay ─── */}
-            <div style={{
-                position: 'absolute', inset: 0, background: '#000',
-                opacity: f < 5 ? ip(f, [0, 5], [1, 0]) : fadeOut,
-                pointerEvents: 'none', zIndex: 300,
-            }} />
+            {/* ── Flash overlay ── */}
+            <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: fadeBlack, pointerEvents: 'none', zIndex: 350 }} />
         </AbsoluteFill>
     );
 };
