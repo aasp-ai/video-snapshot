@@ -1,0 +1,20 @@
+[
+  {
+    "family": "Helvetica Now",
+    "path": "/fonts/helvetica-now/regular.woff2",
+    "weight": "400",
+    "style": "normal"
+  },
+  {
+    "family": "Gotham",
+    "path": "/fonts/gotham/regular.woff2",
+    "weight": "400",
+    "style": "normal"
+  },
+  {
+    "family": "Canela",
+    "path": "/fonts/canela/regular.woff2",
+    "weight": "400",
+    "style": "normal"
+  }
+]
