@@ -11,8 +11,10 @@ import { getEffectAtFrame, runEffect, EFFECT_DEFINITIONS } from '../effects';
 import { getSfxAtFrame, SFX_DEFINITIONS, SFX_SEGMENT_FRAMES } from '../sound-effects';
 import {
   CatalogShowcase,
+  getShadcnComponentByLabel,
   KEYWORD_HIGHLIGHT_COLORS,
   NEUTRAL_UI_STAPLES,
+  SHADCN_COMPONENT_CATALOG,
   UI_KIT_PAGE_COUNT,
   UI_KIT_PAGE_FRAMES,
   UI_KIT_TOTAL_ITEMS,
@@ -44,6 +46,11 @@ export const MyComposition = () => {
   const themeIndex = Math.floor(frame / themeFrames) % UI_THEMES.length;
   const theme = UI_THEMES[themeIndex];
   const uiPage = Math.floor(frame / UI_KIT_PAGE_FRAMES) % UI_KIT_PAGE_COUNT;
+  const shadcnLabel =
+    SHADCN_COMPONENT_CATALOG[
+      Math.floor(frame / 24) % SHADCN_COMPONENT_CATALOG.length
+    ]?.label ?? 'Card';
+  const ShadcnComponent = getShadcnComponentByLabel(shadcnLabel);
   const highlightOffset = (themeIndex * 3) % KEYWORD_HIGHLIGHT_COLORS.length;
   const visibleHighlights = Array.from({ length: 5 }).map(
     (_, i) =>
@@ -171,7 +178,7 @@ export const MyComposition = () => {
                 color: theme.textSecondary,
               }}
             >
-              UI Kit Items: {UI_KIT_TOTAL_ITEMS} | Theme: {theme.name}
+              UI Kit Items: {UI_KIT_TOTAL_ITEMS} | Shadcn Blocks: {SHADCN_COMPONENT_CATALOG.length} | Theme: {theme.name}
             </div>
             <div style={{ marginTop: 16, display: 'flex', gap: 10 }}>
               {[
@@ -274,6 +281,32 @@ export const MyComposition = () => {
                   {neutral.name}
                 </div>
               ))}
+            </div>
+            <div
+              style={{
+                marginTop: 12,
+                border: `1px solid ${theme.border}`,
+                borderRadius: 12,
+                padding: 8,
+                background: theme.surfaceAlt,
+              }}
+            >
+              <div
+                style={{
+                  fontSize: 10,
+                  textTransform: 'uppercase',
+                  letterSpacing: 0.4,
+                  color: theme.textSecondary,
+                  marginBottom: 6,
+                }}
+              >
+                Live Shadcn Component: {shadcnLabel}
+              </div>
+              <div style={{ height: 64 }}>
+                {ShadcnComponent ? (
+                  <ShadcnComponent theme={theme} compact />
+                ) : null}
+              </div>
             </div>
           </div>
         </div>

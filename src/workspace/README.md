@@ -7,7 +7,8 @@ You define reusable items in catalogs, auto-generate runtime definitions, and co
 
 - Effects: `331` (`src/workspace/effects/catalog.ts`)
 - Sound effects: `149` (`src/workspace/sound-effects/catalog.ts`)
-- UI components: `187` (`src/workspace/ui-kit/catalogs/uiComponentsCatalog.ts`)
+- UI components: `202` (`src/workspace/ui-kit/catalogs/uiComponentsCatalog.ts`)
+- Shadcn / premium blocks: `48` (`src/workspace/ui-kit/catalogs/shadcnComponentsCatalog.ts`)
 - Icons: `65` (`src/workspace/ui-kit/catalogs/iconCatalog.ts`)
 - Emojis: `80` (`src/workspace/ui-kit/catalogs/emojiCatalog.ts`)
 - Themes: `33` (`src/workspace/ui-kit/themes/themeCatalog.ts`)
@@ -18,6 +19,7 @@ You define reusable items in catalogs, auto-generate runtime definitions, and co
 - `src/workspace/effects`
 - `src/workspace/sound-effects`
 - `src/workspace/ui-kit`
+- `src/workspace/ui-kit/catalogs/shadcnComponentsCatalog.ts`
 - `src/workspace/fonts`
 - `src/workspace/Composition.tsx` (exports the active composition)
 - `src/workspace/fonts/Composition.tsx` (current full showcase composition)
@@ -44,7 +46,7 @@ Use this as the baseline pattern:
 import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {getEffectAtFrame, runEffect} from './effects';
 import {getSfxAtFrame, SFX_DEFINITIONS, SFX_SEGMENT_FRAMES} from './sound-effects';
-import {CatalogShowcase, UI_THEMES} from './ui-kit';
+import {CatalogShowcase, UI_THEMES, Card, ChatThread, getShadcnComponentByLabel} from './ui-kit';
 
 export const MyCustomComposition = () => {
   const frame = useCurrentFrame();
@@ -56,10 +58,20 @@ export const MyCustomComposition = () => {
 
   const themeFrames = Math.max(45, Math.floor(durationInFrames / UI_THEMES.length));
   const theme = UI_THEMES[Math.floor(frame / themeFrames) % UI_THEMES.length];
+  const Dynamic = getShadcnComponentByLabel('Pricing Card');
 
   return (
     <AbsoluteFill style={{background: theme.background, color: theme.textPrimary}}>
       <div style={effectResult.sceneStyle}>{activeEffect.effect.name}</div>
+      <div style={{position: 'absolute', top: 40, left: 40, width: 240, height: 80}}>
+        <Card theme={theme} compact />
+      </div>
+      <div style={{position: 'absolute', top: 130, left: 40, width: 240, height: 80}}>
+        <ChatThread theme={theme} compact />
+      </div>
+      <div style={{position: 'absolute', top: 220, left: 40, width: 240, height: 80}}>
+        {Dynamic ? <Dynamic theme={theme} compact /> : null}
+      </div>
 
       {effectResult.overlays.map((overlay) => (
         <div key={overlay.id} style={overlay.style}>{overlay.text}</div>

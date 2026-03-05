@@ -17,6 +17,7 @@ const CATEGORY_HEADERS = new Set([
   'Media Controls',
   'Badges & Stickers',
   'Masks, Mattes & Backgrounds',
+  'Product UI Blocks',
 ]);
 
 const toId = (value: string, index: number) =>
@@ -224,6 +225,22 @@ Shape masks (circle/rect/pill)
 Liquid blob mask
 Torn paper mask
 Ink reveal mask
+Product UI Blocks
+Dashboard summary card
+Analytics KPI card
+Pricing card
+Feature comparison card
+Testimonial card
+Timeline / roadmap card
+Chat conversation panel
+Support inbox panel
+Journal entry card
+Journal timeline panel
+Notification center panel
+Task board panel
+Settings panel
+Profile details panel
+Checkout summary panel
 `;
 
 const parseCatalog = () => {

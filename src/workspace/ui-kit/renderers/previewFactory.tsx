@@ -1,184 +1,87 @@
 import type { CSSProperties, ReactNode } from 'react';
+import {
+  getCatalogContainerStyle,
+  renderCatalogComponent,
+} from '../components/UiComponentLibrary';
 import type { UiTheme } from '../themes/themeTokens';
 
 const hasAny = (value: string, words: string[]) =>
   words.some((word) => value.includes(word));
 
-const iconForLabel = (label: string) => {
+const iconGlyph = (label: string) => {
   const lower = label.toLowerCase();
-  if (hasAny(lower, ['play'])) return '▶';
-  if (hasAny(lower, ['pause'])) return '⏸';
-  if (hasAny(lower, ['arrow'])) return '➜';
-  if (hasAny(lower, ['chevron'])) return '⌄';
-  if (hasAny(lower, ['close', 'x'])) return '✕';
-  if (hasAny(lower, ['check', 'verified'])) return '✓';
-  if (hasAny(lower, ['warning'])) return '⚠';
-  if (hasAny(lower, ['error'])) return '⨯';
-  if (hasAny(lower, ['question'])) return '?';
-  if (hasAny(lower, ['search'])) return '⌕';
-  if (hasAny(lower, ['settings', 'gear'])) return '⚙';
-  if (hasAny(lower, ['download'])) return '⤓';
-  if (hasAny(lower, ['upload'])) return '⤒';
-  if (hasAny(lower, ['heart', 'like'])) return '♥';
-  if (hasAny(lower, ['comment', 'chat', 'bubble'])) return '💬';
-  if (hasAny(lower, ['share', 'repost'])) return '↗';
-  if (hasAny(lower, ['bookmark', 'save'])) return '🔖';
-  if (hasAny(lower, ['lock'])) return '🔒';
-  if (hasAny(lower, ['shield'])) return '🛡';
-  if (hasAny(lower, ['pin', 'location', 'map'])) return '📍';
-  if (hasAny(lower, ['compass'])) return '🧭';
-  if (hasAny(lower, ['user', 'profile'])) return '👤';
-  if (hasAny(lower, ['group'])) return '👥';
-  if (hasAny(lower, ['camera'])) return '📷';
-  if (hasAny(lower, ['microphone'])) return '🎤';
-  if (hasAny(lower, ['record'])) return '●';
-  if (hasAny(lower, ['timeline'])) return '▤';
-  if (hasAny(lower, ['layers'])) return '▦';
-  if (hasAny(lower, ['brush'])) return '🖌';
-  if (hasAny(lower, ['pen'])) return '✎';
-  if (hasAny(lower, ['wand'])) return '✦';
-  if (hasAny(lower, ['chart', 'growth'])) return '📈';
-  if (hasAny(lower, ['money', 'dollar', 'wallet', 'card', 'receipt'])) return '💳';
-  return '◆';
+  if (hasAny(lower, ['play'])) return '>';
+  if (hasAny(lower, ['pause'])) return '||';
+  if (hasAny(lower, ['arrow', 'send', 'share', 'repost'])) return '->';
+  if (hasAny(lower, ['check'])) return 'v';
+  if (hasAny(lower, ['close', 'error'])) return 'x';
+  if (hasAny(lower, ['warning'])) return '!';
+  if (hasAny(lower, ['search'])) return '?';
+  if (hasAny(lower, ['settings', 'gear'])) return '*';
+  if (hasAny(lower, ['camera'])) return 'cam';
+  if (hasAny(lower, ['record'])) return 'rec';
+  if (hasAny(lower, ['heart', 'like'])) return '<3';
+  if (hasAny(lower, ['comment', 'chat'])) return '...';
+  if (hasAny(lower, ['bookmark'])) return '[ ]';
+  if (hasAny(lower, ['lock', 'shield'])) return 'sec';
+  if (hasAny(lower, ['pin', 'map', 'route', 'compass'])) return 'pin';
+  if (hasAny(lower, ['chart', 'growth'])) return '+%';
+  return '#';
 };
 
-export const getUiItemKind = (label: string) => {
-  const lower = label.toLowerCase();
-  if (hasAny(lower, ['button', 'cta'])) return 'button';
-  if (hasAny(lower, ['badge', 'tag', 'label', 'pill'])) return 'badge';
-  if (hasAny(lower, ['chart', 'meter', 'counter', 'heatmap'])) return 'chart';
-  if (hasAny(lower, ['frame', 'window', 'panel', 'container', 'card'])) return 'frame';
-  if (hasAny(lower, ['bubble', 'comment', 'chat'])) return 'bubble';
-  if (hasAny(lower, ['spinner', 'progress', 'timer', 'indicator', 'bar'])) return 'indicator';
-  if (hasAny(lower, ['mask', 'matte', 'background'])) return 'background';
-  return 'generic';
-};
+const iconPreview = (label: string, theme: UiTheme): ReactNode => (
+  <div
+    style={{
+      width: '100%',
+      height: '100%',
+      border: `1px solid ${theme.border}`,
+      borderRadius: 10,
+      background: theme.surfaceAlt,
+      color: theme.textPrimary,
+      fontWeight: 700,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontSize: 14,
+      textTransform: 'uppercase',
+      letterSpacing: 0.4,
+    }}
+  >
+    {iconGlyph(label)}
+  </div>
+);
 
 export const getPreviewStyle = (
   label: string,
-  theme: UiTheme
+  theme: UiTheme,
+  type: 'component' | 'icon' | 'emoji'
 ): CSSProperties => {
-  const kind = getUiItemKind(label);
-  const base: CSSProperties = {
-    border: `1px solid ${theme.border}`,
-    borderRadius: 12,
-    background: theme.surfaceAlt,
-    color: theme.textPrimary,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 54,
-    width: '100%',
-    boxSizing: 'border-box',
-    overflow: 'hidden',
-  };
-
-  if (kind === 'button') {
+  if (type === 'emoji') {
     return {
-      ...base,
-      background: `linear-gradient(135deg, ${theme.accentSoft}, ${theme.surfaceAlt})`,
-      borderRadius: 999,
-      fontWeight: 700,
-      letterSpacing: 0.3,
-      height: 46,
+      width: '100%',
+      height: 56,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontSize: 26,
     };
   }
-
-  if (kind === 'badge') {
+  if (type === 'icon') {
     return {
-      ...base,
-      borderRadius: 999,
-      height: 40,
-      width: 'auto',
-      minWidth: 92,
-      padding: '0 14px',
-      background: theme.accentSoft,
-      border: `1px solid ${theme.accent}`,
+      width: '100%',
+      height: 52,
     };
   }
-
-  if (kind === 'chart') {
-    return {
-      ...base,
-      background:
-        `linear-gradient(180deg, ${theme.surfaceAlt} 0%, ${theme.surface} 100%)`,
-      position: 'relative',
-    };
-  }
-
-  if (kind === 'frame') {
-    return {
-      ...base,
-      borderRadius: 18,
-      background:
-        `linear-gradient(145deg, ${theme.surfaceAlt} 0%, ${theme.surface} 70%)`,
-    };
-  }
-
-  if (kind === 'bubble') {
-    return {
-      ...base,
-      borderRadius: 18,
-      justifyContent: 'flex-start',
-      paddingLeft: 14,
-      background: `linear-gradient(135deg, ${theme.accentSoft}, ${theme.surfaceAlt})`,
-    };
-  }
-
-  if (kind === 'indicator') {
-    return {
-      ...base,
-      background: theme.surface,
-      border: `1px dashed ${theme.border}`,
-    };
-  }
-
-  if (kind === 'background') {
-    return {
-      ...base,
-      background:
-        `radial-gradient(circle at 25% 30%, ${theme.accentSoft}, ${theme.surface} 62%)`,
-    };
-  }
-
-  return base;
+  return getCatalogContainerStyle(label, theme);
 };
 
 export const renderUiPreview = (
   label: string,
-  theme: UiTheme
+  theme: UiTheme,
+  type: 'component' | 'icon' | 'emoji'
 ): ReactNode => {
-  const icon = iconForLabel(label);
-  const kind = getUiItemKind(label);
-
-  if (kind === 'chart') {
-    return (
-      <div style={{ width: '90%', display: 'flex', alignItems: 'flex-end', gap: 6 }}>
-        <div style={{ width: 10, height: 16, background: theme.textSecondary }} />
-        <div style={{ width: 10, height: 28, background: theme.accent }} />
-        <div style={{ width: 10, height: 22, background: theme.textPrimary }} />
-        <div style={{ width: 10, height: 34, background: theme.accent }} />
-        <div style={{ width: 10, height: 19, background: theme.textSecondary }} />
-      </div>
-    );
+  if (type === 'icon') {
+    return iconPreview(label, theme);
   }
-
-  if (kind === 'indicator') {
-    return (
-      <div style={{ width: '86%' }}>
-        <div style={{ height: 8, borderRadius: 999, background: theme.surfaceAlt }}>
-          <div
-            style={{
-              width: '62%',
-              height: '100%',
-              borderRadius: 999,
-              background: theme.accent,
-            }}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  return <span style={{ fontSize: 24 }}>{icon}</span>;
+  return renderCatalogComponent(label, theme);
 };

@@ -2,9 +2,11 @@ import type { CSSProperties } from 'react';
 import {
   EMOJI_CATALOG,
   ICON_CATALOG,
+  SHADCN_COMPONENT_CATALOG,
   UI_COMPONENT_CATALOG,
   type EmojiCatalogItem,
   type IconCatalogItem,
+  type ShadcnCatalogItem,
   type UiCatalogItem,
 } from '../index';
 import { getPreviewStyle, renderUiPreview } from '../renderers/previewFactory';
@@ -14,11 +16,11 @@ type UiEntry = {
   id: string;
   label: string;
   category: string;
-  type: 'component' | 'emoji' | 'icon';
+  type: 'component' | 'emoji' | 'icon' | 'shadcn';
 };
 
 const toEntry = (
-  value: UiCatalogItem | EmojiCatalogItem | IconCatalogItem
+  value: UiCatalogItem | EmojiCatalogItem | IconCatalogItem | ShadcnCatalogItem
 ): UiEntry => {
   if ('emoji' in value) {
     return {
@@ -36,6 +38,14 @@ const toEntry = (
       type: 'icon',
     };
   }
+  if ('category' in value && value.category === 'Shadcn / Premium Blocks') {
+    return {
+      id: value.id,
+      label: value.label,
+      category: value.category,
+      type: 'shadcn',
+    };
+  }
   return {
     id: value.id,
     label: value.label,
@@ -46,6 +56,7 @@ const toEntry = (
 
 const ALL_ENTRIES: UiEntry[] = [
   ...UI_COMPONENT_CATALOG.map(toEntry),
+  ...SHADCN_COMPONENT_CATALOG.map(toEntry),
   ...ICON_CATALOG.map(toEntry),
   ...EMOJI_CATALOG.map(toEntry),
 ];
@@ -143,11 +154,21 @@ export const CatalogShowcase = ({ frame, theme }: Props) => {
             </div>
             <div
               style={{
-                ...getPreviewStyle(item.label, theme),
+                ...getPreviewStyle(
+                  item.label,
+                  theme,
+                  item.type === 'shadcn' ? 'component' : item.type
+                ),
                 fontSize: item.type === 'emoji' ? 24 : 16,
               }}
             >
-              {item.type === 'emoji' ? item.label : renderUiPreview(item.label, theme)}
+              {item.type === 'emoji'
+                ? item.label
+                : renderUiPreview(
+                    item.label,
+                    theme,
+                    item.type === 'shadcn' ? 'component' : item.type
+                  )}
             </div>
             <div
               style={{
