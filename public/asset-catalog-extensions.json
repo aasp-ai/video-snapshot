@@ -1,0 +1,7 @@
+{
+  "templateCatalog": {
+    "catalogPath": "template-catalog/composition-catalog.json",
+    "litePath": "template-catalog/composition-catalog-lite.json",
+    "promptSnippetPath": "template-catalog/template-catalog-prompt-snippet.md"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-03-10T21:30:00+05:30",
+  "description": "Reference composition catalog for sandbox. Templates are stored as raw TSX references and can be adapted by the video agent.",
+  "totalTemplates": 3,
+  "templates": [
+    {
+      "id": "calendar-app-v1",
+      "name": "Calendar App",
+      "slug": "calendar-app",
+      "sourceFile": "template-catalog/compositions/calendar-app.template.tsx",
+      "sourceImportPath": "src/workspace/template-catalog/templates/CalendarAppTemplate.tsx",
+      "durationInFrames": 150,
+      "recommendedFps": 30,
+      "recommendedResolution": "1920x1080",
+      "sourceFormat": "window-remotion-script",
+      "categories": [
+        "dashboard-ui",
+        "product-showcase",
+        "other"
+      ],
+      "styleTags": [
+        "calendar-grid",
+        "sidebar-events",
+        "saas-ui",
+        "triangular-bg-accent"
+      ],
+      "includes": [
+        "Mini calendar sidebar",
+        "Event list rail",
+        "Full month board",
+        "Decorative animated triangles"
+      ],
+      "integrationNotes": [
+        "Use CalendarAppTemplate from src/workspace/template-catalog/templates for import-based usage.",
+        "Raw file in public/template-catalog/compositions remains as reference source."
+      ]
+    },
+    {
+      "id": "zomato-app-showcase-v1",
+      "name": "Zomato App Showcase",
+      "slug": "zomato-app-showcase",
+      "sourceFile": "template-catalog/compositions/zomato-app-showcase.template.tsx",
+      "sourceImportPath": "src/workspace/template-catalog/templates/ZomatoAppTemplate.tsx",
+      "durationInFrames": 240,
+      "recommendedFps": 30,
+      "recommendedResolution": "1080x1920",
+      "sourceFormat": "window-remotion-script",
+      "categories": [
+        "mobile-app-ui",
+        "product-showcase",
+        "food-tech"
+      ],
+      "styleTags": [
+        "phone-mockup",
+        "staggered-entrances",
+        "count-up-numbers",
+        "icon-driven-ui"
+      ],
+      "includes": [
+        "Sparkle helper component",
+        "Bottom nav interaction",
+        "Category pill stagger animation",
+        "Restaurant card reveal"
+      ],
+      "integrationNotes": [
+        "Convert window.Remotion imports to direct remotion imports when using in workspace scene files.",
+        "Replace external image URLs with staticFile(...) paths for deterministic rendering."
+      ]
+    },
+    {
+      "id": "stripe-dashboard-v1",
+      "name": "Stripe Dashboard Scene",
+      "slug": "stripe-dashboard-scene",
+      "sourceFile": "template-catalog/compositions/stripe-dashboard-scene.template.tsx",
+      "sourceImportPath": "src/workspace/template-catalog/templates/StripeDashboardTemplate.tsx",
+      "durationInFrames": 150,
+      "recommendedFps": 30,
+      "recommendedResolution": "1920x1080",
+      "sourceFormat": "window-remotion-script",
+      "categories": [
+        "dashboard-ui",
+        "saas",
+        "analytics"
+      ],
+      "styleTags": [
+        "browser-frame",
+        "svg-icons",
+        "animated-charts",
+        "count-up-metrics"
+      ],
+      "includes": [
+        "Reusable inline SVG icon set",
+        "Today chart + card charts",
+        "Sidebar + topbar dashboard layout",
+        "Chrome browser shell wrapper"
+      ],
+      "integrationNotes": [
+        "If moved into scene files, keep helper functions in the same file for portability.",
+        "Keep chart math deterministic and frame-driven."
+      ]
+    }
+  ]
+}

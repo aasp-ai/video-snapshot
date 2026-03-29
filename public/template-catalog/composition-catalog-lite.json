@@ -1,0 +1,56 @@
+{
+  "totalTemplates": 3,
+  "templates": [
+    {
+      "id": "calendar-app-v1",
+      "slug": "calendar-app",
+      "durationInFrames": 150,
+      "categories": [
+        "dashboard-ui",
+        "product-showcase",
+        "other"
+      ],
+      "styleTags": [
+        "calendar-grid",
+        "sidebar-events",
+        "saas-ui"
+      ],
+      "sourceFile": "template-catalog/compositions/calendar-app.template.tsx",
+      "sourceImportPath": "src/workspace/template-catalog/templates/CalendarAppTemplate.tsx"
+    },
+    {
+      "id": "zomato-app-showcase-v1",
+      "slug": "zomato-app-showcase",
+      "durationInFrames": 240,
+      "categories": [
+        "mobile-app-ui",
+        "product-showcase",
+        "food-tech"
+      ],
+      "styleTags": [
+        "phone-mockup",
+        "staggered-entrances",
+        "count-up-numbers"
+      ],
+      "sourceFile": "template-catalog/compositions/zomato-app-showcase.template.tsx",
+      "sourceImportPath": "src/workspace/template-catalog/templates/ZomatoAppTemplate.tsx"
+    },
+    {
+      "id": "stripe-dashboard-v1",
+      "slug": "stripe-dashboard-scene",
+      "durationInFrames": 150,
+      "categories": [
+        "dashboard-ui",
+        "saas",
+        "analytics"
+      ],
+      "styleTags": [
+        "browser-frame",
+        "svg-icons",
+        "animated-charts"
+      ],
+      "sourceFile": "template-catalog/compositions/stripe-dashboard-scene.template.tsx",
+      "sourceImportPath": "src/workspace/template-catalog/templates/StripeDashboardTemplate.tsx"
+    }
+  ]
+}

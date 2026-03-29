@@ -1,0 +1,1627 @@
+﻿{
+    "generatedAt":  "2026-03-10T18:58:23.4480485+05:30",
+    "sourceDirectory":  "dist/sfx/generated",
+    "totalEffects":  149,
+    "categories":  [
+                       "achievement",
+                       "air",
+                       "bass",
+                       "bitcrush",
+                       "boing",
+                       "bonk",
+                       "boo",
+                       "boom",
+                       "bruh",
+                       "bubble",
+                       "button",
+                       "camera",
+                       "chair",
+                       "cinematic",
+                       "clap",
+                       "click",
+                       "cloth",
+                       "coin",
+                       "comedy",
+                       "confirm",
+                       "crowd",
+                       "crt",
+                       "cymbal",
+                       "data",
+                       "delay",
+                       "deny",
+                       "digital",
+                       "door",
+                       "double",
+                       "downlifter",
+                       "dramatic",
+                       "drop",
+                       "error",
+                       "fail",
+                       "filter",
+                       "finger",
+                       "footstep",
+                       "glass",
+                       "glitch",
+                       "hand",
+                       "hard",
+                       "head",
+                       "heartbeat",
+                       "hit",
+                       "horror",
+                       "hud",
+                       "keyboard",
+                       "keypress",
+                       "knock",
+                       "laugh",
+                       "level",
+                       "logo",
+                       "long",
+                       "magic",
+                       "marker",
+                       "metal",
+                       "modem",
+                       "noise",
+                       "notification",
+                       "object",
+                       "oh",
+                       "page",
+                       "paper",
+                       "pass",
+                       "pen",
+                       "pitch",
+                       "pop",
+                       "power",
+                       "punch",
+                       "reveal",
+                       "reverb",
+                       "reverse",
+                       "rimshot",
+                       "riser",
+                       "robot",
+                       "room",
+                       "scanline",
+                       "scanner",
+                       "scroll",
+                       "shimmer",
+                       "short",
+                       "signal",
+                       "slam",
+                       "slide",
+                       "small",
+                       "snare",
+                       "soft",
+                       "sparkle",
+                       "spring",
+                       "squeak",
+                       "static",
+                       "stomp",
+                       "sub",
+                       "success",
+                       "suspense",
+                       "swipe",
+                       "swish",
+                       "tap",
+                       "tape",
+                       "teleport",
+                       "tension",
+                       "thud",
+                       "tick",
+                       "toggle",
+                       "transition",
+                       "ui",
+                       "vinyl",
+                       "whip",
+                       "whistle",
+                       "white",
+                       "whoosh",
+                       "wooden",
+                       "zap"
+                   ],
+    "effects":  [
+                    {
+                        "baseName":  "achievement-unlock-137",
+                        "category":  "achievement",
+                        "tags":  [
+                                     "achievement",
+                                     "unlock"
+                                 ],
+                        "publicPath":  "sfx/generated/achievement-unlock-137.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/achievement-unlock-137.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "air-swoosh-12",
+                        "category":  "air",
+                        "tags":  [
+                                     "air",
+                                     "swoosh"
+                                 ],
+                        "publicPath":  "sfx/generated/air-swoosh-12.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/air-swoosh-12.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "bass-hit-17",
+                        "category":  "bass",
+                        "tags":  [
+                                     "bass",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/bass-hit-17.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/bass-hit-17.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "bitcrush-burst-75",
+                        "category":  "bitcrush",
+                        "tags":  [
+                                     "bitcrush",
+                                     "burst"
+                                 ],
+                        "publicPath":  "sfx/generated/bitcrush-burst-75.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/bitcrush-burst-75.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "boing-122",
+                        "category":  "boing",
+                        "tags":  [
+                                     "boing"
+                                 ],
+                        "publicPath":  "sfx/generated/boing-122.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/boing-122.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "bonk-127",
+                        "category":  "bonk",
+                        "tags":  [
+                                     "bonk"
+                                 ],
+                        "publicPath":  "sfx/generated/bonk-127.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/bonk-127.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "boom-hit-23",
+                        "category":  "boom",
+                        "tags":  [
+                                     "boom",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/boom-hit-23.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/boom-hit-23.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "boo-short-121",
+                        "category":  "boo",
+                        "tags":  [
+                                     "boo",
+                                     "short"
+                                 ],
+                        "publicPath":  "sfx/generated/boo-short-121.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/boo-short-121.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "bruh-hit-style-117",
+                        "category":  "bruh",
+                        "tags":  [
+                                     "bruh",
+                                     "hit",
+                                     "style"
+                                 ],
+                        "publicPath":  "sfx/generated/bruh-hit-style-117.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/bruh-hit-style-117.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "bubble-pop-49",
+                        "category":  "bubble",
+                        "tags":  [
+                                     "bubble",
+                                     "pop"
+                                 ],
+                        "publicPath":  "sfx/generated/bubble-pop-49.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/bubble-pop-49.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "button-cta-sting-94",
+                        "category":  "button",
+                        "tags":  [
+                                     "button",
+                                     "cta",
+                                     "sting"
+                                 ],
+                        "publicPath":  "sfx/generated/button-cta-sting-94.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/button-cta-sting-94.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "camera-click-44",
+                        "category":  "camera",
+                        "tags":  [
+                                     "camera",
+                                     "click"
+                                 ],
+                        "publicPath":  "sfx/generated/camera-click-44.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/camera-click-44.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "camera-shutter-43",
+                        "category":  "camera",
+                        "tags":  [
+                                     "camera",
+                                     "shutter"
+                                 ],
+                        "publicPath":  "sfx/generated/camera-shutter-43.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/camera-shutter-43.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "chair-scoot-111",
+                        "category":  "chair",
+                        "tags":  [
+                                     "chair",
+                                     "scoot"
+                                 ],
+                        "publicPath":  "sfx/generated/chair-scoot-111.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/chair-scoot-111.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "cinematic-hit-19",
+                        "category":  "cinematic",
+                        "tags":  [
+                                     "cinematic",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/cinematic-hit-19.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/cinematic-hit-19.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "clap-short-burst-120",
+                        "category":  "clap",
+                        "tags":  [
+                                     "clap",
+                                     "short",
+                                     "burst"
+                                 ],
+                        "publicPath":  "sfx/generated/clap-short-burst-120.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/clap-short-burst-120.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "clap-single-119",
+                        "category":  "clap",
+                        "tags":  [
+                                     "clap",
+                                     "single"
+                                 ],
+                        "publicPath":  "sfx/generated/clap-single-119.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/clap-single-119.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "click-button-35",
+                        "category":  "click",
+                        "tags":  [
+                                     "click",
+                                     "button"
+                                 ],
+                        "publicPath":  "sfx/generated/click-button-35.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/click-button-35.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "click-mouse-34",
+                        "category":  "click",
+                        "tags":  [
+                                     "click",
+                                     "mouse"
+                                 ],
+                        "publicPath":  "sfx/generated/click-mouse-34.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/click-mouse-34.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "cloth-rustle-97",
+                        "category":  "cloth",
+                        "tags":  [
+                                     "cloth",
+                                     "rustle"
+                                 ],
+                        "publicPath":  "sfx/generated/cloth-rustle-97.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/cloth-rustle-97.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "coin-pickup-136",
+                        "category":  "coin",
+                        "tags":  [
+                                     "coin",
+                                     "pickup"
+                                 ],
+                        "publicPath":  "sfx/generated/coin-pickup-136.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/coin-pickup-136.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "comedy-sting-86",
+                        "category":  "comedy",
+                        "tags":  [
+                                     "comedy",
+                                     "sting"
+                                 ],
+                        "publicPath":  "sfx/generated/comedy-sting-86.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/comedy-sting-86.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "confirm-beep-133",
+                        "category":  "confirm",
+                        "tags":  [
+                                     "confirm",
+                                     "beep"
+                                 ],
+                        "publicPath":  "sfx/generated/confirm-beep-133.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/confirm-beep-133.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "crowd-cheer-113",
+                        "category":  "crowd",
+                        "tags":  [
+                                     "crowd",
+                                     "cheer"
+                                 ],
+                        "publicPath":  "sfx/generated/crowd-cheer-113.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/crowd-cheer-113.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "crowd-gasp-112",
+                        "category":  "crowd",
+                        "tags":  [
+                                     "crowd",
+                                     "gasp"
+                                 ],
+                        "publicPath":  "sfx/generated/crowd-gasp-112.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/crowd-gasp-112.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "crt-hum-71",
+                        "category":  "crt",
+                        "tags":  [
+                                     "crt",
+                                     "hum"
+                                 ],
+                        "publicPath":  "sfx/generated/crt-hum-71.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/crt-hum-71.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "cymbal-hit-77",
+                        "category":  "cymbal",
+                        "tags":  [
+                                     "cymbal",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/cymbal-hit-77.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/cymbal-hit-77.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "cymbal-swell-76",
+                        "category":  "cymbal",
+                        "tags":  [
+                                     "cymbal",
+                                     "swell"
+                                 ],
+                        "publicPath":  "sfx/generated/cymbal-swell-76.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/cymbal-swell-76.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "data-beep-65",
+                        "category":  "data",
+                        "tags":  [
+                                     "data",
+                                     "beep"
+                                 ],
+                        "publicPath":  "sfx/generated/data-beep-65.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/data-beep-65.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "delay-tick-149",
+                        "category":  "delay",
+                        "tags":  [
+                                     "delay",
+                                     "tick"
+                                 ],
+                        "publicPath":  "sfx/generated/delay-tick-149.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/delay-tick-149.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "deny-beep-134",
+                        "category":  "deny",
+                        "tags":  [
+                                     "deny",
+                                     "beep"
+                                 ],
+                        "publicPath":  "sfx/generated/deny-beep-134.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/deny-beep-134.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "digital-chirp-66",
+                        "category":  "digital",
+                        "tags":  [
+                                     "digital",
+                                     "chirp"
+                                 ],
+                        "publicPath":  "sfx/generated/digital-chirp-66.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/digital-chirp-66.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "door-close-110",
+                        "category":  "door",
+                        "tags":  [
+                                     "door",
+                                     "close"
+                                 ],
+                        "publicPath":  "sfx/generated/door-close-110.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/door-close-110.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "door-open-109",
+                        "category":  "door",
+                        "tags":  [
+                                     "door",
+                                     "open"
+                                 ],
+                        "publicPath":  "sfx/generated/door-open-109.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/door-open-109.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "door-slam-30",
+                        "category":  "door",
+                        "tags":  [
+                                     "door",
+                                     "slam"
+                                 ],
+                        "publicPath":  "sfx/generated/door-slam-30.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/door-slam-30.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "double-tap-37",
+                        "category":  "double",
+                        "tags":  [
+                                     "double",
+                                     "tap"
+                                 ],
+                        "publicPath":  "sfx/generated/double-tap-37.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/double-tap-37.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "downlifter-61",
+                        "category":  "downlifter",
+                        "tags":  [
+                                     "downlifter"
+                                 ],
+                        "publicPath":  "sfx/generated/downlifter-61.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/downlifter-61.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "dramatic-sting-87",
+                        "category":  "dramatic",
+                        "tags":  [
+                                     "dramatic",
+                                     "sting"
+                                 ],
+                        "publicPath":  "sfx/generated/dramatic-sting-87.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/dramatic-sting-87.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "drop-impact-31",
+                        "category":  "drop",
+                        "tags":  [
+                                     "drop",
+                                     "impact"
+                                 ],
+                        "publicPath":  "sfx/generated/drop-impact-31.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/drop-impact-31.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "drop-sweep-62",
+                        "category":  "drop",
+                        "tags":  [
+                                     "drop",
+                                     "sweep"
+                                 ],
+                        "publicPath":  "sfx/generated/drop-sweep-62.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/drop-sweep-62.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "error-buzz-70",
+                        "category":  "error",
+                        "tags":  [
+                                     "error",
+                                     "buzz"
+                                 ],
+                        "publicPath":  "sfx/generated/error-buzz-70.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/error-buzz-70.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "fail-sting-92",
+                        "category":  "fail",
+                        "tags":  [
+                                     "fail",
+                                     "sting"
+                                 ],
+                        "publicPath":  "sfx/generated/fail-sting-92.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/fail-sting-92.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "filter-sweep-down-83",
+                        "category":  "filter",
+                        "tags":  [
+                                     "filter",
+                                     "sweep",
+                                     "down"
+                                 ],
+                        "publicPath":  "sfx/generated/filter-sweep-down-83.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/filter-sweep-down-83.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "filter-sweep-up-82",
+                        "category":  "filter",
+                        "tags":  [
+                                     "filter",
+                                     "sweep",
+                                     "up"
+                                 ],
+                        "publicPath":  "sfx/generated/filter-sweep-up-82.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/filter-sweep-up-82.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "finger-snap-99",
+                        "category":  "finger",
+                        "tags":  [
+                                     "finger",
+                                     "snap"
+                                 ],
+                        "publicPath":  "sfx/generated/finger-snap-99.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/finger-snap-99.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "footstep-run-96",
+                        "category":  "footstep",
+                        "tags":  [
+                                     "footstep",
+                                     "run"
+                                 ],
+                        "publicPath":  "sfx/generated/footstep-run-96.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/footstep-run-96.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "footstep-single-95",
+                        "category":  "footstep",
+                        "tags":  [
+                                     "footstep",
+                                     "single"
+                                 ],
+                        "publicPath":  "sfx/generated/footstep-single-95.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/footstep-single-95.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "glass-hit-28",
+                        "category":  "glass",
+                        "tags":  [
+                                     "glass",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/glass-hit-28.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/glass-hit-28.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "glitch-burst-64",
+                        "category":  "glitch",
+                        "tags":  [
+                                     "glitch",
+                                     "burst"
+                                 ],
+                        "publicPath":  "sfx/generated/glitch-burst-64.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/glitch-burst-64.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "glitch-riser-56",
+                        "category":  "glitch",
+                        "tags":  [
+                                     "glitch",
+                                     "riser"
+                                 ],
+                        "publicPath":  "sfx/generated/glitch-riser-56.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/glitch-riser-56.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "glitch-tick-63",
+                        "category":  "glitch",
+                        "tags":  [
+                                     "glitch",
+                                     "tick"
+                                 ],
+                        "publicPath":  "sfx/generated/glitch-tick-63.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/glitch-tick-63.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "hand-slap-98",
+                        "category":  "hand",
+                        "tags":  [
+                                     "hand",
+                                     "slap"
+                                 ],
+                        "publicPath":  "sfx/generated/hand-slap-98.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/hand-slap-98.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "hard-impact-16",
+                        "category":  "hard",
+                        "tags":  [
+                                     "hard",
+                                     "impact"
+                                 ],
+                        "publicPath":  "sfx/generated/hard-impact-16.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/hard-impact-16.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "hard-whoosh-4",
+                        "category":  "hard",
+                        "tags":  [
+                                     "hard",
+                                     "whoosh"
+                                 ],
+                        "publicPath":  "sfx/generated/hard-whoosh-4.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/hard-whoosh-4.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "head-turn-swoosh-100",
+                        "category":  "head",
+                        "tags":  [
+                                     "head",
+                                     "turn",
+                                     "swoosh"
+                                 ],
+                        "publicPath":  "sfx/generated/head-turn-swoosh-100.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/head-turn-swoosh-100.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "heartbeat-pulse-58",
+                        "category":  "heartbeat",
+                        "tags":  [
+                                     "heartbeat",
+                                     "pulse"
+                                 ],
+                        "publicPath":  "sfx/generated/heartbeat-pulse-58.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/heartbeat-pulse-58.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "hit-tail-25",
+                        "category":  "hit",
+                        "tags":  [
+                                     "hit",
+                                     "tail"
+                                 ],
+                        "publicPath":  "sfx/generated/hit-tail-25.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/hit-tail-25.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "horror-sting-89",
+                        "category":  "horror",
+                        "tags":  [
+                                     "horror",
+                                     "sting"
+                                 ],
+                        "publicPath":  "sfx/generated/horror-sting-89.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/horror-sting-89.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "hud-beep-132",
+                        "category":  "hud",
+                        "tags":  [
+                                     "hud",
+                                     "beep"
+                                 ],
+                        "publicPath":  "sfx/generated/hud-beep-132.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/hud-beep-132.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "keyboard-type-45",
+                        "category":  "keyboard",
+                        "tags":  [
+                                     "keyboard",
+                                     "type"
+                                 ],
+                        "publicPath":  "sfx/generated/keyboard-type-45.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/keyboard-type-45.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "keypress-single-46",
+                        "category":  "keypress",
+                        "tags":  [
+                                     "keypress",
+                                     "single"
+                                 ],
+                        "publicPath":  "sfx/generated/keypress-single-46.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/keypress-single-46.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "knock-108",
+                        "category":  "knock",
+                        "tags":  [
+                                     "knock"
+                                 ],
+                        "publicPath":  "sfx/generated/knock-108.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/knock-108.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "laugh-short-115",
+                        "category":  "laugh",
+                        "tags":  [
+                                     "laugh",
+                                     "short"
+                                 ],
+                        "publicPath":  "sfx/generated/laugh-short-115.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/laugh-short-115.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "laugh-track-hit-116",
+                        "category":  "laugh",
+                        "tags":  [
+                                     "laugh",
+                                     "track",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/laugh-track-hit-116.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/laugh-track-hit-116.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "level-up-135",
+                        "category":  "level",
+                        "tags":  [
+                                     "level",
+                                     "up"
+                                 ],
+                        "publicPath":  "sfx/generated/level-up-135.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/level-up-135.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "logo-sting-93",
+                        "category":  "logo",
+                        "tags":  [
+                                     "logo",
+                                     "sting"
+                                 ],
+                        "publicPath":  "sfx/generated/logo-sting-93.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/logo-sting-93.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "long-riser-51",
+                        "category":  "long",
+                        "tags":  [
+                                     "long",
+                                     "riser"
+                                 ],
+                        "publicPath":  "sfx/generated/long-riser-51.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/long-riser-51.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "long-whoosh-2",
+                        "category":  "long",
+                        "tags":  [
+                                     "long",
+                                     "whoosh"
+                                 ],
+                        "publicPath":  "sfx/generated/long-whoosh-2.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/long-whoosh-2.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "magic-twinkle-129",
+                        "category":  "magic",
+                        "tags":  [
+                                     "magic",
+                                     "twinkle"
+                                 ],
+                        "publicPath":  "sfx/generated/magic-twinkle-129.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/magic-twinkle-129.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "marker-squeak-107",
+                        "category":  "marker",
+                        "tags":  [
+                                     "marker",
+                                     "squeak"
+                                 ],
+                        "publicPath":  "sfx/generated/marker-squeak-107.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/marker-squeak-107.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "metal-hit-27",
+                        "category":  "metal",
+                        "tags":  [
+                                     "metal",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/metal-hit-27.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/metal-hit-27.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "modem-connection-beep-74",
+                        "category":  "modem",
+                        "tags":  [
+                                     "modem",
+                                     "connection",
+                                     "beep"
+                                 ],
+                        "publicPath":  "sfx/generated/modem-connection-beep-74.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/modem-connection-beep-74.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "noise-riser-54",
+                        "category":  "noise",
+                        "tags":  [
+                                     "noise",
+                                     "riser"
+                                 ],
+                        "publicPath":  "sfx/generated/noise-riser-54.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/noise-riser-54.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "noise-sweep-81",
+                        "category":  "noise",
+                        "tags":  [
+                                     "noise",
+                                     "sweep"
+                                 ],
+                        "publicPath":  "sfx/generated/noise-sweep-81.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/noise-sweep-81.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "notification-ping-41",
+                        "category":  "notification",
+                        "tags":  [
+                                     "notification",
+                                     "ping"
+                                 ],
+                        "publicPath":  "sfx/generated/notification-ping-41.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/notification-ping-41.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "notification-pop-42",
+                        "category":  "notification",
+                        "tags":  [
+                                     "notification",
+                                     "pop"
+                                 ],
+                        "publicPath":  "sfx/generated/notification-pop-42.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/notification-pop-42.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "object-drop-102",
+                        "category":  "object",
+                        "tags":  [
+                                     "object",
+                                     "drop"
+                                 ],
+                        "publicPath":  "sfx/generated/object-drop-102.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/object-drop-102.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "object-pick-up-101",
+                        "category":  "object",
+                        "tags":  [
+                                     "object",
+                                     "pick",
+                                     "up"
+                                 ],
+                        "publicPath":  "sfx/generated/object-pick-up-101.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/object-pick-up-101.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "oh-reaction-hit-118",
+                        "category":  "oh",
+                        "tags":  [
+                                     "oh",
+                                     "reaction",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/oh-reaction-hit-118.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/oh-reaction-hit-118.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "page-flip-105",
+                        "category":  "page",
+                        "tags":  [
+                                     "page",
+                                     "flip"
+                                 ],
+                        "publicPath":  "sfx/generated/page-flip-105.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/page-flip-105.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "paper-rustle-103",
+                        "category":  "paper",
+                        "tags":  [
+                                     "paper",
+                                     "rustle"
+                                 ],
+                        "publicPath":  "sfx/generated/paper-rustle-103.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/paper-rustle-103.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "paper-tear-104",
+                        "category":  "paper",
+                        "tags":  [
+                                     "paper",
+                                     "tear"
+                                 ],
+                        "publicPath":  "sfx/generated/paper-tear-104.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/paper-tear-104.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "pass-by-whoosh-14",
+                        "category":  "pass",
+                        "tags":  [
+                                     "pass",
+                                     "by",
+                                     "whoosh"
+                                 ],
+                        "publicPath":  "sfx/generated/pass-by-whoosh-14.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/pass-by-whoosh-14.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "pen-scribble-106",
+                        "category":  "pen",
+                        "tags":  [
+                                     "pen",
+                                     "scribble"
+                                 ],
+                        "publicPath":  "sfx/generated/pen-scribble-106.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/pen-scribble-106.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "pitch-riser-55",
+                        "category":  "pitch",
+                        "tags":  [
+                                     "pitch",
+                                     "riser"
+                                 ],
+                        "publicPath":  "sfx/generated/pitch-riser-55.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/pitch-riser-55.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "pop-hard-33",
+                        "category":  "pop",
+                        "tags":  [
+                                     "pop",
+                                     "hard"
+                                 ],
+                        "publicPath":  "sfx/generated/pop-hard-33.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/pop-hard-33.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "pop-soft-32",
+                        "category":  "pop",
+                        "tags":  [
+                                     "pop",
+                                     "soft"
+                                 ],
+                        "publicPath":  "sfx/generated/pop-soft-32.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/pop-soft-32.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "pop-sparkle-128",
+                        "category":  "pop",
+                        "tags":  [
+                                     "pop",
+                                     "sparkle"
+                                 ],
+                        "publicPath":  "sfx/generated/pop-sparkle-128.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/pop-sparkle-128.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "power-down-139",
+                        "category":  "power",
+                        "tags":  [
+                                     "power",
+                                     "down"
+                                 ],
+                        "publicPath":  "sfx/generated/power-down-139.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/power-down-139.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "power-up-138",
+                        "category":  "power",
+                        "tags":  [
+                                     "power",
+                                     "up"
+                                 ],
+                        "publicPath":  "sfx/generated/power-up-138.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/power-up-138.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "punch-hit-20",
+                        "category":  "punch",
+                        "tags":  [
+                                     "punch",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/punch-hit-20.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/punch-hit-20.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "reveal-sting-90",
+                        "category":  "reveal",
+                        "tags":  [
+                                     "reveal",
+                                     "sting"
+                                 ],
+                        "publicPath":  "sfx/generated/reveal-sting-90.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/reveal-sting-90.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "reverb-tail-short-148",
+                        "category":  "reverb",
+                        "tags":  [
+                                     "reverb",
+                                     "tail",
+                                     "short"
+                                 ],
+                        "publicPath":  "sfx/generated/reverb-tail-short-148.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/reverb-tail-short-148.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "reverse-cymbal-52",
+                        "category":  "reverse",
+                        "tags":  [
+                                     "reverse",
+                                     "cymbal"
+                                 ],
+                        "publicPath":  "sfx/generated/reverse-cymbal-52.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/reverse-cymbal-52.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "reverse-cymbal-hit-78",
+                        "category":  "reverse",
+                        "tags":  [
+                                     "reverse",
+                                     "cymbal",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/reverse-cymbal-hit-78.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/reverse-cymbal-hit-78.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "reverse-sweep-85",
+                        "category":  "reverse",
+                        "tags":  [
+                                     "reverse",
+                                     "sweep"
+                                 ],
+                        "publicPath":  "sfx/generated/reverse-sweep-85.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/reverse-sweep-85.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "reverse-whoosh-5",
+                        "category":  "reverse",
+                        "tags":  [
+                                     "reverse",
+                                     "whoosh"
+                                 ],
+                        "publicPath":  "sfx/generated/reverse-whoosh-5.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/reverse-whoosh-5.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "rimshot-126",
+                        "category":  "rimshot",
+                        "tags":  [
+                                     "rimshot"
+                                 ],
+                        "publicPath":  "sfx/generated/rimshot-126.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/rimshot-126.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "riser-whoosh-6",
+                        "category":  "riser",
+                        "tags":  [
+                                     "riser",
+                                     "whoosh"
+                                 ],
+                        "publicPath":  "sfx/generated/riser-whoosh-6.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/riser-whoosh-6.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "robot-blip-73",
+                        "category":  "robot",
+                        "tags":  [
+                                     "robot",
+                                     "blip"
+                                 ],
+                        "publicPath":  "sfx/generated/robot-blip-73.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/robot-blip-73.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "room-tone-light-ambience-143",
+                        "category":  "room",
+                        "tags":  [
+                                     "room",
+                                     "tone",
+                                     "light",
+                                     "ambience"
+                                 ],
+                        "publicPath":  "sfx/generated/room-tone-light-ambience-143.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/room-tone-light-ambience-143.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "room-tone-quiet-142",
+                        "category":  "room",
+                        "tags":  [
+                                     "room",
+                                     "tone",
+                                     "quiet"
+                                 ],
+                        "publicPath":  "sfx/generated/room-tone-quiet-142.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/room-tone-quiet-142.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "scanline-sweep-72",
+                        "category":  "scanline",
+                        "tags":  [
+                                     "scanline",
+                                     "sweep"
+                                 ],
+                        "publicPath":  "sfx/generated/scanline-sweep-72.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/scanline-sweep-72.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "scanner-ping-141",
+                        "category":  "scanner",
+                        "tags":  [
+                                     "scanner",
+                                     "ping"
+                                 ],
+                        "publicPath":  "sfx/generated/scanner-ping-141.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/scanner-ping-141.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "scroll-tick-47",
+                        "category":  "scroll",
+                        "tags":  [
+                                     "scroll",
+                                     "tick"
+                                 ],
+                        "publicPath":  "sfx/generated/scroll-tick-47.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/scroll-tick-47.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "shimmer-sweep-80",
+                        "category":  "shimmer",
+                        "tags":  [
+                                     "shimmer",
+                                     "sweep"
+                                 ],
+                        "publicPath":  "sfx/generated/shimmer-sweep-80.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/shimmer-sweep-80.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "short-riser-50",
+                        "category":  "short",
+                        "tags":  [
+                                     "short",
+                                     "riser"
+                                 ],
+                        "publicPath":  "sfx/generated/short-riser-50.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/short-riser-50.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "short-whoosh-1",
+                        "category":  "short",
+                        "tags":  [
+                                     "short",
+                                     "whoosh"
+                                 ],
+                        "publicPath":  "sfx/generated/short-whoosh-1.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/short-whoosh-1.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "signal-drop-69",
+                        "category":  "signal",
+                        "tags":  [
+                                     "signal",
+                                     "drop"
+                                 ],
+                        "publicPath":  "sfx/generated/signal-drop-69.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/signal-drop-69.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "slam-hit-21",
+                        "category":  "slam",
+                        "tags":  [
+                                     "slam",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/slam-hit-21.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/slam-hit-21.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "slide-whistle-125",
+                        "category":  "slide",
+                        "tags":  [
+                                     "slide",
+                                     "whistle"
+                                 ],
+                        "publicPath":  "sfx/generated/slide-whistle-125.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/slide-whistle-125.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "small-cheer-114",
+                        "category":  "small",
+                        "tags":  [
+                                     "small",
+                                     "cheer"
+                                 ],
+                        "publicPath":  "sfx/generated/small-cheer-114.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/small-cheer-114.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "snare-build-60",
+                        "category":  "snare",
+                        "tags":  [
+                                     "snare",
+                                     "build"
+                                 ],
+                        "publicPath":  "sfx/generated/snare-build-60.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/snare-build-60.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "soft-impact-15",
+                        "category":  "soft",
+                        "tags":  [
+                                     "soft",
+                                     "impact"
+                                 ],
+                        "publicPath":  "sfx/generated/soft-impact-15.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/soft-impact-15.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "soft-whoosh-3",
+                        "category":  "soft",
+                        "tags":  [
+                                     "soft",
+                                     "whoosh"
+                                 ],
+                        "publicPath":  "sfx/generated/soft-whoosh-3.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/soft-whoosh-3.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "sparkle-sweep-79",
+                        "category":  "sparkle",
+                        "tags":  [
+                                     "sparkle",
+                                     "sweep"
+                                 ],
+                        "publicPath":  "sfx/generated/sparkle-sweep-79.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/sparkle-sweep-79.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "spring-123",
+                        "category":  "spring",
+                        "tags":  [
+                                     "spring"
+                                 ],
+                        "publicPath":  "sfx/generated/spring-123.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/spring-123.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "squeak-124",
+                        "category":  "squeak",
+                        "tags":  [
+                                     "squeak"
+                                 ],
+                        "publicPath":  "sfx/generated/squeak-124.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/squeak-124.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "static-burst-67",
+                        "category":  "static",
+                        "tags":  [
+                                     "static",
+                                     "burst"
+                                 ],
+                        "publicPath":  "sfx/generated/static-burst-67.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/static-burst-67.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "static-loop-68",
+                        "category":  "static",
+                        "tags":  [
+                                     "static",
+                                     "loop"
+                                 ],
+                        "publicPath":  "sfx/generated/static-loop-68.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/static-loop-68.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "stomp-hit-26",
+                        "category":  "stomp",
+                        "tags":  [
+                                     "stomp",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/stomp-hit-26.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/stomp-hit-26.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "sub-bass-tail-147",
+                        "category":  "sub",
+                        "tags":  [
+                                     "sub",
+                                     "bass",
+                                     "tail"
+                                 ],
+                        "publicPath":  "sfx/generated/sub-bass-tail-147.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/sub-bass-tail-147.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "sub-hit-18",
+                        "category":  "sub",
+                        "tags":  [
+                                     "sub",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/sub-hit-18.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/sub-hit-18.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "success-sting-91",
+                        "category":  "success",
+                        "tags":  [
+                                     "success",
+                                     "sting"
+                                 ],
+                        "publicPath":  "sfx/generated/success-sting-91.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/success-sting-91.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "suspense-sting-88",
+                        "category":  "suspense",
+                        "tags":  [
+                                     "suspense",
+                                     "sting"
+                                 ],
+                        "publicPath":  "sfx/generated/suspense-sting-88.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/suspense-sting-88.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "swipe-tick-48",
+                        "category":  "swipe",
+                        "tags":  [
+                                     "swipe",
+                                     "tick"
+                                 ],
+                        "publicPath":  "sfx/generated/swipe-tick-48.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/swipe-tick-48.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "swish-by-left-7",
+                        "category":  "swish",
+                        "tags":  [
+                                     "swish",
+                                     "by",
+                                     "left"
+                                 ],
+                        "publicPath":  "sfx/generated/swish-by-left-7.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/swish-by-left-7.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "swish-by-right-8",
+                        "category":  "swish",
+                        "tags":  [
+                                     "swish",
+                                     "by",
+                                     "right"
+                                 ],
+                        "publicPath":  "sfx/generated/swish-by-right-8.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/swish-by-right-8.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "swish-down-10",
+                        "category":  "swish",
+                        "tags":  [
+                                     "swish",
+                                     "down"
+                                 ],
+                        "publicPath":  "sfx/generated/swish-down-10.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/swish-down-10.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "swish-up-9",
+                        "category":  "swish",
+                        "tags":  [
+                                     "swish",
+                                     "up"
+                                 ],
+                        "publicPath":  "sfx/generated/swish-up-9.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/swish-up-9.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "tap-36",
+                        "category":  "tap",
+                        "tags":  [
+                                     "tap"
+                                 ],
+                        "publicPath":  "sfx/generated/tap-36.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/tap-36.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "tape-hiss-subtle-145",
+                        "category":  "tape",
+                        "tags":  [
+                                     "tape",
+                                     "hiss",
+                                     "subtle"
+                                 ],
+                        "publicPath":  "sfx/generated/tape-hiss-subtle-145.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/tape-hiss-subtle-145.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "teleport-zap-140",
+                        "category":  "teleport",
+                        "tags":  [
+                                     "teleport",
+                                     "zap"
+                                 ],
+                        "publicPath":  "sfx/generated/teleport-zap-140.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/teleport-zap-140.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "tension-drone-short-57",
+                        "category":  "tension",
+                        "tags":  [
+                                     "tension",
+                                     "drone",
+                                     "short"
+                                 ],
+                        "publicPath":  "sfx/generated/tension-drone-short-57.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/tension-drone-short-57.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "thud-hit-22",
+                        "category":  "thud",
+                        "tags":  [
+                                     "thud",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/thud-hit-22.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/thud-hit-22.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "tick-build-59",
+                        "category":  "tick",
+                        "tags":  [
+                                     "tick",
+                                     "build"
+                                 ],
+                        "publicPath":  "sfx/generated/tick-build-59.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/tick-build-59.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "toggle-switch-38",
+                        "category":  "toggle",
+                        "tags":  [
+                                     "toggle",
+                                     "switch"
+                                 ],
+                        "publicPath":  "sfx/generated/toggle-switch-38.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/toggle-switch-38.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "transition-whoosh-13",
+                        "category":  "transition",
+                        "tags":  [
+                                     "transition",
+                                     "whoosh"
+                                 ],
+                        "publicPath":  "sfx/generated/transition-whoosh-13.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/transition-whoosh-13.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "ui-confirm-39",
+                        "category":  "ui",
+                        "tags":  [
+                                     "ui",
+                                     "confirm"
+                                 ],
+                        "publicPath":  "sfx/generated/ui-confirm-39.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/ui-confirm-39.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "ui-error-40",
+                        "category":  "ui",
+                        "tags":  [
+                                     "ui",
+                                     "error"
+                                 ],
+                        "publicPath":  "sfx/generated/ui-error-40.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/ui-error-40.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "vinyl-crackle-subtle-144",
+                        "category":  "vinyl",
+                        "tags":  [
+                                     "vinyl",
+                                     "crackle",
+                                     "subtle"
+                                 ],
+                        "publicPath":  "sfx/generated/vinyl-crackle-subtle-144.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/vinyl-crackle-subtle-144.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "whip-whoosh-11",
+                        "category":  "whip",
+                        "tags":  [
+                                     "whip",
+                                     "whoosh"
+                                 ],
+                        "publicPath":  "sfx/generated/whip-whoosh-11.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/whip-whoosh-11.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "whistle-hit-131",
+                        "category":  "whistle",
+                        "tags":  [
+                                     "whistle",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/whistle-hit-131.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/whistle-hit-131.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "white-noise-subtle-146",
+                        "category":  "white",
+                        "tags":  [
+                                     "white",
+                                     "noise",
+                                     "subtle"
+                                 ],
+                        "publicPath":  "sfx/generated/white-noise-subtle-146.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/white-noise-subtle-146.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "whoosh-hit-combo-24",
+                        "category":  "whoosh",
+                        "tags":  [
+                                     "whoosh",
+                                     "hit",
+                                     "combo"
+                                 ],
+                        "publicPath":  "sfx/generated/whoosh-hit-combo-24.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/whoosh-hit-combo-24.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "whoosh-riser-53",
+                        "category":  "whoosh",
+                        "tags":  [
+                                     "whoosh",
+                                     "riser"
+                                 ],
+                        "publicPath":  "sfx/generated/whoosh-riser-53.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/whoosh-riser-53.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "whoosh-sweep-84",
+                        "category":  "whoosh",
+                        "tags":  [
+                                     "whoosh",
+                                     "sweep"
+                                 ],
+                        "publicPath":  "sfx/generated/whoosh-sweep-84.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/whoosh-sweep-84.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "wooden-hit-29",
+                        "category":  "wooden",
+                        "tags":  [
+                                     "wooden",
+                                     "hit"
+                                 ],
+                        "publicPath":  "sfx/generated/wooden-hit-29.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/wooden-hit-29.mp3\u0027)"
+                    },
+                    {
+                        "baseName":  "zap-130",
+                        "category":  "zap",
+                        "tags":  [
+                                     "zap"
+                                 ],
+                        "publicPath":  "sfx/generated/zap-130.mp3",
+                        "staticFileRef":  "staticFile(\u0027sfx/generated/zap-130.mp3\u0027)"
+                    }
+                ]
+}

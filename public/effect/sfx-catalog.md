@@ -1,0 +1,276 @@
+﻿# SFX Catalog
+
+Generated: 2026-03-10T18:58:23.4480485+05:30
+Source: dist/sfx/generated
+Total Effects: 149
+Total Files: 298
+
+## Format Counts
+- mp3: 149
+- wav: 149
+
+## Categories
+- achievement (1)
+- air (1)
+- bass (1)
+- bitcrush (1)
+- boing (1)
+- bonk (1)
+- boo (1)
+- boom (1)
+- bruh (1)
+- bubble (1)
+- button (1)
+- camera (2)
+- chair (1)
+- cinematic (1)
+- clap (2)
+- click (2)
+- cloth (1)
+- coin (1)
+- comedy (1)
+- confirm (1)
+- crowd (2)
+- crt (1)
+- cymbal (2)
+- data (1)
+- delay (1)
+- deny (1)
+- digital (1)
+- door (3)
+- double (1)
+- downlifter (1)
+- dramatic (1)
+- drop (2)
+- error (1)
+- fail (1)
+- filter (2)
+- finger (1)
+- footstep (2)
+- glass (1)
+- glitch (3)
+- hand (1)
+- hard (2)
+- head (1)
+- heartbeat (1)
+- hit (1)
+- horror (1)
+- hud (1)
+- keyboard (1)
+- keypress (1)
+- knock (1)
+- laugh (2)
+- level (1)
+- logo (1)
+- long (2)
+- magic (1)
+- marker (1)
+- metal (1)
+- modem (1)
+- noise (2)
+- notification (2)
+- object (2)
+- oh (1)
+- page (1)
+- paper (2)
+- pass (1)
+- pen (1)
+- pitch (1)
+- pop (3)
+- power (2)
+- punch (1)
+- reveal (1)
+- reverb (1)
+- reverse (4)
+- rimshot (1)
+- riser (1)
+- robot (1)
+- room (2)
+- scanline (1)
+- scanner (1)
+- scroll (1)
+- shimmer (1)
+- short (2)
+- signal (1)
+- slam (1)
+- slide (1)
+- small (1)
+- snare (1)
+- soft (2)
+- sparkle (1)
+- spring (1)
+- squeak (1)
+- static (2)
+- stomp (1)
+- sub (2)
+- success (1)
+- suspense (1)
+- swipe (1)
+- swish (4)
+- tap (1)
+- tape (1)
+- teleport (1)
+- tension (1)
+- thud (1)
+- tick (1)
+- toggle (1)
+- transition (1)
+- ui (2)
+- vinyl (1)
+- whip (1)
+- whistle (1)
+- white (1)
+- whoosh (3)
+- wooden (1)
+- zap (1)
+
+## Effect List
+- achievement-unlock-137 [category=achievement] => sfx/generated/achievement-unlock-137.mp3
+- air-swoosh-12 [category=air] => sfx/generated/air-swoosh-12.mp3
+- bass-hit-17 [category=bass] => sfx/generated/bass-hit-17.mp3
+- bitcrush-burst-75 [category=bitcrush] => sfx/generated/bitcrush-burst-75.mp3
+- boing-122 [category=boing] => sfx/generated/boing-122.mp3
+- bonk-127 [category=bonk] => sfx/generated/bonk-127.mp3
+- boom-hit-23 [category=boom] => sfx/generated/boom-hit-23.mp3
+- boo-short-121 [category=boo] => sfx/generated/boo-short-121.mp3
+- bruh-hit-style-117 [category=bruh] => sfx/generated/bruh-hit-style-117.mp3
+- bubble-pop-49 [category=bubble] => sfx/generated/bubble-pop-49.mp3
+- button-cta-sting-94 [category=button] => sfx/generated/button-cta-sting-94.mp3
+- camera-click-44 [category=camera] => sfx/generated/camera-click-44.mp3
+- camera-shutter-43 [category=camera] => sfx/generated/camera-shutter-43.mp3
+- chair-scoot-111 [category=chair] => sfx/generated/chair-scoot-111.mp3
+- cinematic-hit-19 [category=cinematic] => sfx/generated/cinematic-hit-19.mp3
+- clap-short-burst-120 [category=clap] => sfx/generated/clap-short-burst-120.mp3
+- clap-single-119 [category=clap] => sfx/generated/clap-single-119.mp3
+- click-button-35 [category=click] => sfx/generated/click-button-35.mp3
+- click-mouse-34 [category=click] => sfx/generated/click-mouse-34.mp3
+- cloth-rustle-97 [category=cloth] => sfx/generated/cloth-rustle-97.mp3
+- coin-pickup-136 [category=coin] => sfx/generated/coin-pickup-136.mp3
+- comedy-sting-86 [category=comedy] => sfx/generated/comedy-sting-86.mp3
+- confirm-beep-133 [category=confirm] => sfx/generated/confirm-beep-133.mp3
+- crowd-cheer-113 [category=crowd] => sfx/generated/crowd-cheer-113.mp3
+- crowd-gasp-112 [category=crowd] => sfx/generated/crowd-gasp-112.mp3
+- crt-hum-71 [category=crt] => sfx/generated/crt-hum-71.mp3
+- cymbal-hit-77 [category=cymbal] => sfx/generated/cymbal-hit-77.mp3
+- cymbal-swell-76 [category=cymbal] => sfx/generated/cymbal-swell-76.mp3
+- data-beep-65 [category=data] => sfx/generated/data-beep-65.mp3
+- delay-tick-149 [category=delay] => sfx/generated/delay-tick-149.mp3
+- deny-beep-134 [category=deny] => sfx/generated/deny-beep-134.mp3
+- digital-chirp-66 [category=digital] => sfx/generated/digital-chirp-66.mp3
+- door-close-110 [category=door] => sfx/generated/door-close-110.mp3
+- door-open-109 [category=door] => sfx/generated/door-open-109.mp3
+- door-slam-30 [category=door] => sfx/generated/door-slam-30.mp3
+- double-tap-37 [category=double] => sfx/generated/double-tap-37.mp3
+- downlifter-61 [category=downlifter] => sfx/generated/downlifter-61.mp3
+- dramatic-sting-87 [category=dramatic] => sfx/generated/dramatic-sting-87.mp3
+- drop-impact-31 [category=drop] => sfx/generated/drop-impact-31.mp3
+- drop-sweep-62 [category=drop] => sfx/generated/drop-sweep-62.mp3
+- error-buzz-70 [category=error] => sfx/generated/error-buzz-70.mp3
+- fail-sting-92 [category=fail] => sfx/generated/fail-sting-92.mp3
+- filter-sweep-down-83 [category=filter] => sfx/generated/filter-sweep-down-83.mp3
+- filter-sweep-up-82 [category=filter] => sfx/generated/filter-sweep-up-82.mp3
+- finger-snap-99 [category=finger] => sfx/generated/finger-snap-99.mp3
+- footstep-run-96 [category=footstep] => sfx/generated/footstep-run-96.mp3
+- footstep-single-95 [category=footstep] => sfx/generated/footstep-single-95.mp3
+- glass-hit-28 [category=glass] => sfx/generated/glass-hit-28.mp3
+- glitch-burst-64 [category=glitch] => sfx/generated/glitch-burst-64.mp3
+- glitch-riser-56 [category=glitch] => sfx/generated/glitch-riser-56.mp3
+- glitch-tick-63 [category=glitch] => sfx/generated/glitch-tick-63.mp3
+- hand-slap-98 [category=hand] => sfx/generated/hand-slap-98.mp3
+- hard-impact-16 [category=hard] => sfx/generated/hard-impact-16.mp3
+- hard-whoosh-4 [category=hard] => sfx/generated/hard-whoosh-4.mp3
+- head-turn-swoosh-100 [category=head] => sfx/generated/head-turn-swoosh-100.mp3
+- heartbeat-pulse-58 [category=heartbeat] => sfx/generated/heartbeat-pulse-58.mp3
+- hit-tail-25 [category=hit] => sfx/generated/hit-tail-25.mp3
+- horror-sting-89 [category=horror] => sfx/generated/horror-sting-89.mp3
+- hud-beep-132 [category=hud] => sfx/generated/hud-beep-132.mp3
+- keyboard-type-45 [category=keyboard] => sfx/generated/keyboard-type-45.mp3
+- keypress-single-46 [category=keypress] => sfx/generated/keypress-single-46.mp3
+- knock-108 [category=knock] => sfx/generated/knock-108.mp3
+- laugh-short-115 [category=laugh] => sfx/generated/laugh-short-115.mp3
+- laugh-track-hit-116 [category=laugh] => sfx/generated/laugh-track-hit-116.mp3
+- level-up-135 [category=level] => sfx/generated/level-up-135.mp3
+- logo-sting-93 [category=logo] => sfx/generated/logo-sting-93.mp3
+- long-riser-51 [category=long] => sfx/generated/long-riser-51.mp3
+- long-whoosh-2 [category=long] => sfx/generated/long-whoosh-2.mp3
+- magic-twinkle-129 [category=magic] => sfx/generated/magic-twinkle-129.mp3
+- marker-squeak-107 [category=marker] => sfx/generated/marker-squeak-107.mp3
+- metal-hit-27 [category=metal] => sfx/generated/metal-hit-27.mp3
+- modem-connection-beep-74 [category=modem] => sfx/generated/modem-connection-beep-74.mp3
+- noise-riser-54 [category=noise] => sfx/generated/noise-riser-54.mp3
+- noise-sweep-81 [category=noise] => sfx/generated/noise-sweep-81.mp3
+- notification-ping-41 [category=notification] => sfx/generated/notification-ping-41.mp3
+- notification-pop-42 [category=notification] => sfx/generated/notification-pop-42.mp3
+- object-drop-102 [category=object] => sfx/generated/object-drop-102.mp3
+- object-pick-up-101 [category=object] => sfx/generated/object-pick-up-101.mp3
+- oh-reaction-hit-118 [category=oh] => sfx/generated/oh-reaction-hit-118.mp3
+- page-flip-105 [category=page] => sfx/generated/page-flip-105.mp3
+- paper-rustle-103 [category=paper] => sfx/generated/paper-rustle-103.mp3
+- paper-tear-104 [category=paper] => sfx/generated/paper-tear-104.mp3
+- pass-by-whoosh-14 [category=pass] => sfx/generated/pass-by-whoosh-14.mp3
+- pen-scribble-106 [category=pen] => sfx/generated/pen-scribble-106.mp3
+- pitch-riser-55 [category=pitch] => sfx/generated/pitch-riser-55.mp3
+- pop-hard-33 [category=pop] => sfx/generated/pop-hard-33.mp3
+- pop-soft-32 [category=pop] => sfx/generated/pop-soft-32.mp3
+- pop-sparkle-128 [category=pop] => sfx/generated/pop-sparkle-128.mp3
+- power-down-139 [category=power] => sfx/generated/power-down-139.mp3
+- power-up-138 [category=power] => sfx/generated/power-up-138.mp3
+- punch-hit-20 [category=punch] => sfx/generated/punch-hit-20.mp3
+- reveal-sting-90 [category=reveal] => sfx/generated/reveal-sting-90.mp3
+- reverb-tail-short-148 [category=reverb] => sfx/generated/reverb-tail-short-148.mp3
+- reverse-cymbal-52 [category=reverse] => sfx/generated/reverse-cymbal-52.mp3
+- reverse-cymbal-hit-78 [category=reverse] => sfx/generated/reverse-cymbal-hit-78.mp3
+- reverse-sweep-85 [category=reverse] => sfx/generated/reverse-sweep-85.mp3
+- reverse-whoosh-5 [category=reverse] => sfx/generated/reverse-whoosh-5.mp3
+- rimshot-126 [category=rimshot] => sfx/generated/rimshot-126.mp3
+- riser-whoosh-6 [category=riser] => sfx/generated/riser-whoosh-6.mp3
+- robot-blip-73 [category=robot] => sfx/generated/robot-blip-73.mp3
+- room-tone-light-ambience-143 [category=room] => sfx/generated/room-tone-light-ambience-143.mp3
+- room-tone-quiet-142 [category=room] => sfx/generated/room-tone-quiet-142.mp3
+- scanline-sweep-72 [category=scanline] => sfx/generated/scanline-sweep-72.mp3
+- scanner-ping-141 [category=scanner] => sfx/generated/scanner-ping-141.mp3
+- scroll-tick-47 [category=scroll] => sfx/generated/scroll-tick-47.mp3
+- shimmer-sweep-80 [category=shimmer] => sfx/generated/shimmer-sweep-80.mp3
+- short-riser-50 [category=short] => sfx/generated/short-riser-50.mp3
+- short-whoosh-1 [category=short] => sfx/generated/short-whoosh-1.mp3
+- signal-drop-69 [category=signal] => sfx/generated/signal-drop-69.mp3
+- slam-hit-21 [category=slam] => sfx/generated/slam-hit-21.mp3
+- slide-whistle-125 [category=slide] => sfx/generated/slide-whistle-125.mp3
+- small-cheer-114 [category=small] => sfx/generated/small-cheer-114.mp3
+- snare-build-60 [category=snare] => sfx/generated/snare-build-60.mp3
+- soft-impact-15 [category=soft] => sfx/generated/soft-impact-15.mp3
+- soft-whoosh-3 [category=soft] => sfx/generated/soft-whoosh-3.mp3
+- sparkle-sweep-79 [category=sparkle] => sfx/generated/sparkle-sweep-79.mp3
+- spring-123 [category=spring] => sfx/generated/spring-123.mp3
+- squeak-124 [category=squeak] => sfx/generated/squeak-124.mp3
+- static-burst-67 [category=static] => sfx/generated/static-burst-67.mp3
+- static-loop-68 [category=static] => sfx/generated/static-loop-68.mp3
+- stomp-hit-26 [category=stomp] => sfx/generated/stomp-hit-26.mp3
+- sub-bass-tail-147 [category=sub] => sfx/generated/sub-bass-tail-147.mp3
+- sub-hit-18 [category=sub] => sfx/generated/sub-hit-18.mp3
+- success-sting-91 [category=success] => sfx/generated/success-sting-91.mp3
+- suspense-sting-88 [category=suspense] => sfx/generated/suspense-sting-88.mp3
+- swipe-tick-48 [category=swipe] => sfx/generated/swipe-tick-48.mp3
+- swish-by-left-7 [category=swish] => sfx/generated/swish-by-left-7.mp3
+- swish-by-right-8 [category=swish] => sfx/generated/swish-by-right-8.mp3
+- swish-down-10 [category=swish] => sfx/generated/swish-down-10.mp3
+- swish-up-9 [category=swish] => sfx/generated/swish-up-9.mp3
+- tap-36 [category=tap] => sfx/generated/tap-36.mp3
+- tape-hiss-subtle-145 [category=tape] => sfx/generated/tape-hiss-subtle-145.mp3
+- teleport-zap-140 [category=teleport] => sfx/generated/teleport-zap-140.mp3
+- tension-drone-short-57 [category=tension] => sfx/generated/tension-drone-short-57.mp3
+- thud-hit-22 [category=thud] => sfx/generated/thud-hit-22.mp3
+- tick-build-59 [category=tick] => sfx/generated/tick-build-59.mp3
+- toggle-switch-38 [category=toggle] => sfx/generated/toggle-switch-38.mp3
+- transition-whoosh-13 [category=transition] => sfx/generated/transition-whoosh-13.mp3
+- ui-confirm-39 [category=ui] => sfx/generated/ui-confirm-39.mp3
+- ui-error-40 [category=ui] => sfx/generated/ui-error-40.mp3
+- vinyl-crackle-subtle-144 [category=vinyl] => sfx/generated/vinyl-crackle-subtle-144.mp3
+- whip-whoosh-11 [category=whip] => sfx/generated/whip-whoosh-11.mp3
+- whistle-hit-131 [category=whistle] => sfx/generated/whistle-hit-131.mp3
+- white-noise-subtle-146 [category=white] => sfx/generated/white-noise-subtle-146.mp3
+- whoosh-hit-combo-24 [category=whoosh] => sfx/generated/whoosh-hit-combo-24.mp3
+- whoosh-riser-53 [category=whoosh] => sfx/generated/whoosh-riser-53.mp3
+- whoosh-sweep-84 [category=whoosh] => sfx/generated/whoosh-sweep-84.mp3
+- wooden-hit-29 [category=wooden] => sfx/generated/wooden-hit-29.mp3
+- zap-130 [category=zap] => sfx/generated/zap-130.mp3
